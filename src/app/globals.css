@@ -2351,8 +2351,8 @@ body::before {
 .password-wrap>button { width:42px;min-width:42px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--mute); }
 .password-wrap>button:hover { background:var(--soft);color:var(--ink); }
 
-/* Selection is communicated by a hard shadow and a checked corner badge. */
-.tile.on { outline:none!important;box-shadow:5px 5px 0 var(--blue);border-radius:18px; }
+/* Selection is communicated by a soft black shadow and a checked corner badge. */
+.tile.on { outline:none!important;box-shadow:0 10px 24px rgba(0,0,0,.22);border-radius:18px; }
 .tile.on .ph { border-color:transparent!important; }
 .tile.on .tick,:root[data-theme="light"] .tile.on .tick { background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important; }
 .tile:focus-visible { outline:3px solid var(--blue);outline-offset:4px;border-radius:18px; }
