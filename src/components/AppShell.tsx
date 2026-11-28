@@ -76,13 +76,47 @@ export function AppShell({ letingName, admin, superAdmin, member, children }: { 
   const { canInstall, canPrompt, installed, iosSafari, install } = usePwaInstall();
   const desktop = useIsDesktop();
   const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const moreTriggerRef = useRef<HTMLButtonElement>(null);
   const [contactsOpen, setContactsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [iosHelpOpen, setIosHelpOpen] = useState(false);
   const meta = PAGE_META[pathname] ?? PAGE_META['/'];
   const sub = pathname === '/' && !member && !admin ? 'Masuk atau buat akun anggota' : pathname === '/' && !member ? `Leting ${letingName}` : meta.sub;
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    setMoreOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!moreRef.current?.contains(event.target as Node)) setMoreOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMoreOpen(false);
+        moreTriggerRef.current?.focus();
+        return;
+      }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      const items = moreRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]');
+      if (!items?.length) return;
+      event.preventDefault();
+      const currentIndex = Array.from(items).indexOf(document.activeElement as HTMLElement);
+      const index = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+        : (currentIndex + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      items[index]?.focus();
+    };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [moreOpen]);
 
   const drawerOpen = open && !desktop;
   const contactsPresence = usePresence(contactsOpen, 340);
@@ -207,46 +241,39 @@ export function AppShell({ letingName, admin, superAdmin, member, children }: { 
         </nav>}
 
         <div className="side-foot">
-          <ThemeSwitcher />
-          {canInstall && !installed && <button type="button" className="btn ghost block" onClick={onInstall}>
-            <IconDownload size={18} />
-            Instal aplikasi
-          </button>}
-          {admin ? (
-            <>
-              <div className="adm">
-                <span className="dot" aria-hidden="true" />
-                Mode admin aktif
-              </div>
-              <button type="button" className="btn ghost block" onClick={logout}>
-                <IconLogout size={18} />
-                Keluar admin
-              </button>
-            </>
-          ) : member ? (
-            <>
-              <div className="adm"><span className="dot" aria-hidden="true" />Akun anggota aktif</div>
-              <button type="button" className="btn ghost block" onClick={memberLogout}><IconLogout size={18} />Keluar dari akun</button>
-            </>
-          ) : (
-            <Link href="/status" className="btn ghost block">
-              <IconLock size={18} />
-              Masuk sebagai admin
-            </Link>
-          )}
-          {superAdmin && (
-            <>
-              <div className="adm">
-                <span className="dot" aria-hidden="true" />
-                Super admin terbuka
-              </div>
-              <button type="button" className="btn ghost block" onClick={lockSuper}>
-                <IconLock size={18} />
-                Kunci super admin
-              </button>
-            </>
-          )}
-          <button type="button" className="btn ghost block" onClick={() => setContactsOpen(true)}>Kontak pengurus</button>
+          <div className="more-actions" ref={moreRef}>
+            <button
+              ref={moreTriggerRef}
+              type="button"
+              className="btn ghost block more-trigger"
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
+              aria-controls="sidebar-more-menu"
+              onClick={() => setMoreOpen((value) => !value)}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+              Lainnya
+              <span className="more-chevron" aria-hidden="true">{moreOpen ? '−' : '+'}</span>
+            </button>
+            {moreOpen && <div className="more-menu" id="sidebar-more-menu" role="menu" aria-label="Aksi lainnya">
+              <ThemeSwitcher onAfterChange={() => setMoreOpen(false)} />
+              {canInstall && !installed && <button type="button" role="menuitem" className="btn ghost block side-menu-item" onClick={() => { setMoreOpen(false); void onInstall(); }}>
+                <IconDownload size={18} />Instal aplikasi
+              </button>}
+              {admin ? <>
+                <div className="adm" role="group" aria-label="Status sesi"><span className="dot" aria-hidden="true" />Mode admin aktif</div>
+                <button type="button" role="menuitem" className="btn ghost block side-menu-item" onClick={() => { setMoreOpen(false); void logout(); }}><IconLogout size={18} />Keluar admin</button>
+              </> : member ? <>
+                <div className="adm" role="group" aria-label="Status sesi"><span className="dot" aria-hidden="true" />Akun anggota aktif</div>
+                <button type="button" role="menuitem" className="btn ghost block side-menu-item" onClick={() => { setMoreOpen(false); void memberLogout(); }}><IconLogout size={18} />Keluar dari akun</button>
+              </> : <Link href="/status" role="menuitem" className="btn ghost block side-menu-item" onClick={() => setMoreOpen(false)}><IconLock size={18} />Masuk sebagai admin</Link>}
+              {superAdmin && <>
+                <div className="adm" role="group" aria-label="Status sesi super admin"><span className="dot" aria-hidden="true" />Super admin terbuka</div>
+                <button type="button" role="menuitem" className="btn ghost block side-menu-item" onClick={() => { setMoreOpen(false); void lockSuper(); }}><IconLock size={18} />Kunci super admin</button>
+              </>}
+              <button type="button" role="menuitem" className="btn ghost block side-menu-item" onClick={() => { setMoreOpen(false); setContactsOpen(true); }}>Kontak pengurus</button>
+            </div>}
+          </div>
         </div>
       </aside>
 

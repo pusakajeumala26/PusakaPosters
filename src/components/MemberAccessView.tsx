@@ -131,7 +131,7 @@ export function MemberAccessView() {
             </div>
             <div className="field">
               <label className="lbl" htmlFor="member-password">Password</label>
-              <div className="password-wrap"><input id="member-password" className="inp" type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword((v) => !v)} aria-pressed={showPassword}>{showPassword ? 'Sembunyikan' : 'Lihat'}</button></div>
+              <div className="password-wrap"><input id="member-password" className="inp" type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} title={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} aria-pressed={showPassword}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{showPassword ? <><path d="M3 3l18 18"/><path d="M10.58 10.59a2 2 0 0 0 2.83 2.83"/><path d="M9.88 5.09A10.7 10.7 0 0 1 12 4.9c5.5 0 9 7.1 9 7.1a15.8 15.8 0 0 1-2.28 3.1M6.6 6.6C4.25 8.05 3 12 3 12s3.5 7.1 9 7.1a9.8 9.8 0 0 0 4-.84"/></> : <><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></>}</svg></button></div>
             </div>
             {error && <div className="access-error" role="alert"><IconAlert size={17} />{error}</div>}
             <button className="btn primary block access-submit" type="submit" disabled={busy}>{busy ? 'Memproses…' : 'Masuk ke profil'}</button>
@@ -168,7 +168,7 @@ export function MemberAccessView() {
             </div>
             <div className="field">
               <label className="lbl" htmlFor="member-password">Password <i>*</i></label>
-              <div className="password-wrap"><input id="member-password" className="inp" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword((v) => !v)} aria-pressed={showPassword}>{showPassword ? 'Sembunyikan' : 'Lihat'}</button></div>
+              <div className="password-wrap"><input id="member-password" className="inp" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} title={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} aria-pressed={showPassword}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{showPassword ? <><path d="M3 3l18 18"/><path d="M10.58 10.59a2 2 0 0 0 2.83 2.83"/><path d="M9.88 5.09A10.7 10.7 0 0 1 12 4.9c5.5 0 9 7.1 9 7.1s-.75 1.5-2.1 3.1M6.6 6.6C4.25 8.05 3 12 3 12s3.5 7.1 9 7.1a9.8 9.8 0 0 0 4-.84"/></> : <><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></>}</svg></button></div>
               <span className="access-hint">Minimal 8 karakter.</span>
             </div>
             <div className="field">
