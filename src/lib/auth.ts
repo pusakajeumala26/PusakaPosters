@@ -6,11 +6,13 @@ import { jwtVerify, SignJWT } from 'jose';
 import { requireEnv } from './env';
 import { HttpError } from './http';
 import { loadSettings } from './settings';
+import { SESSION_MAX_AGE_MS } from './session-limits';
 
 export const ADMIN_COOKIE = 'pp_admin';
 export const SUPER_COOKIE = 'pp_super';
-const SUPER_MAX_AGE_S = 60 * 15;
-const MAX_AGE_S = 60 * 60 * 12;
+export const SESSION_MAX_AGE_S = SESSION_MAX_AGE_MS / 1000;
+const MAX_AGE_S = SESSION_MAX_AGE_S;
+const SUPER_MAX_AGE_S = SESSION_MAX_AGE_S;
 
 const secretKey = () => new TextEncoder().encode(requireEnv('SESSION_SECRET'));
 
@@ -39,9 +41,10 @@ export function verifySuperAdminPassword(password: string): boolean {
 
 export async function createAdminSession() {
   const { adminPwVersion } = await loadSettings();
+  const issuedAt = Math.floor(Date.now() / 1000);
   const token = await new SignJWT({ role: 'admin', pv: adminPwVersion })
     .setProtectedHeader({ alg: 'HS256' })
-    .setIssuedAt()
+    .setIssuedAt(issuedAt)
     .setExpirationTime(`${MAX_AGE_S}s`)
     .sign(secretKey());
   (await cookies()).set(ADMIN_COOKIE, token, {
@@ -51,24 +54,28 @@ export async function createAdminSession() {
     path: '/',
     maxAge: MAX_AGE_S,
   });
+  return (issuedAt + MAX_AGE_S) * 1000;
 }
 
 export async function clearAdminSession() {
   (await cookies()).delete(ADMIN_COOKIE);
 }
 
-async function checkAdminCookie(): Promise<boolean> {
+async function readAdminSessionExpiry(): Promise<number | null> {
   const token = (await cookies()).get(ADMIN_COOKIE)?.value;
-  if (!token) return false;
+  if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secretKey(), { algorithms: ['HS256'] });
-    if (payload.role !== 'admin') return false;
+    if (payload.role !== 'admin' || typeof payload.iat !== 'number' || typeof payload.exp !== 'number' || payload.exp - payload.iat > MAX_AGE_S) return null;
     const { adminPwVersion } = await loadSettings();
-    return payload.pv === adminPwVersion;
+    return payload.pv === adminPwVersion ? payload.exp * 1000 : null;
   } catch {
-    return false;
+    return null;
   }
 }
+
+export const getAdminSessionExpiry = cache(readAdminSessionExpiry);
+const checkAdminCookie = async () => (await readAdminSessionExpiry()) !== null;
 
 /** Untuk Server Components (satu pengecekan per request). */
 export const isAdmin = cache(checkAdminCookie);
@@ -99,23 +106,27 @@ export async function createSuperAdminSession() {
     path: '/',
     maxAge: SUPER_MAX_AGE_S,
   });
+  return (now + SUPER_MAX_AGE_S) * 1000;
 }
 
 export async function clearSuperAdminSession() {
   (await cookies()).delete(SUPER_COOKIE);
 }
 
-async function checkSuperCookie(): Promise<boolean> {
+async function readSuperSessionExpiry(): Promise<number | null> {
   const token = (await cookies()).get(SUPER_COOKIE)?.value;
-  if (!token || !isSuperAdminConfigured()) return false;
+  if (!token || !isSuperAdminConfigured()) return null;
   try {
     const { payload } = await jwtVerify(token, secretKey(), { algorithms: ['HS256'] });
-    if (payload.role !== 'super' || typeof payload.iat !== 'number' || typeof payload.exp !== 'number') return false;
-    return payload.exp - payload.iat <= SUPER_MAX_AGE_S;
+    if (payload.role !== 'super' || typeof payload.iat !== 'number' || typeof payload.exp !== 'number' || payload.exp - payload.iat > SUPER_MAX_AGE_S) return null;
+    return payload.exp * 1000;
   } catch {
-    return false;
+    return null;
   }
 }
+
+export const getSuperSessionExpiry = cache(readSuperSessionExpiry);
+const checkSuperCookie = async () => (await readSuperSessionExpiry()) !== null;
 
 /** Untuk Server Components (satu pengecekan per request). */
 export const isSuperAdmin = cache(checkSuperCookie);

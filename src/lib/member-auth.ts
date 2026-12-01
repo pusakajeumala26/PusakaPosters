@@ -6,14 +6,15 @@ import { comparePassword } from './auth';
 import { db } from './db';
 import { HttpError } from './http';
 import { normalizePhone } from './validation';
+import { SESSION_MAX_AGE_MS } from './session-limits';
 
 export const MEMBER_COOKIE = 'pp_member';
-export const MEMBER_SESSION_DAYS = 30;
-const MAX_AGE_S = MEMBER_SESSION_DAYS * 24 * 60 * 60;
+export const MEMBER_SESSION_MAX_AGE_S = SESSION_MAX_AGE_MS / 1000;
+const MAX_AGE_S = MEMBER_SESSION_MAX_AGE_S;
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 
 export type MemberPrincipal = Pick<Member, 'id' | 'name' | 'countryCode' | 'phone' | 'gender' | 'quote' | 'status' | 'originalPath' | 'cutoutPath' | 'folder' | 'createdAt' | 'updatedAt'>;
-export type MemberSessionView = { sessionId: string; memberId: string; member: MemberPrincipal };
+export type MemberSessionView = { sessionId: string; memberId: string; expiresAt: number; member: MemberPrincipal };
 
 /** Create a random bearer cookie while keeping only its digest in Postgres. */
 export async function createMemberSession(memberId: string) {
@@ -39,7 +40,8 @@ async function readMemberSession(): Promise<MemberSessionView | null> {
     include: { member: true },
   });
   if (!session) return null;
-  if (session.expiresAt.getTime() <= Date.now()) {
+  const expiresAt = Math.min(session.expiresAt.getTime(), session.createdAt.getTime() + MAX_AGE_S * 1000);
+  if (expiresAt <= Date.now()) {
     await db.memberSession.delete({ where: { id: session.id } }).catch(() => undefined);
     cookieJar.delete(MEMBER_COOKIE);
     return null;
@@ -48,6 +50,7 @@ async function readMemberSession(): Promise<MemberSessionView | null> {
   return {
     sessionId: id,
     memberId,
+    expiresAt,
     member: {
       id: member.id,
       name: member.name,
@@ -80,6 +83,34 @@ export async function clearMemberSession() {
     await db.memberSession.deleteMany({ where: { tokenHash: digest(token) } });
   }
   cookieJar.delete(MEMBER_COOKIE);
+}
+
+/** Rotate and extend the current member session without allowing an expired session back in. */
+export async function renewMemberSession(sessionId: string): Promise<number | null> {
+  const cookieJar = await cookies();
+  const token = cookieJar.get(MEMBER_COOKIE)?.value;
+  if (!token || token.length > 100) return null;
+  const now = new Date();
+  const tokenHash = digest(token);
+  const session = await db.memberSession.findUnique({ where: { tokenHash } });
+  if (!session || session.id !== sessionId) return null;
+  const currentExpiry = Math.min(session.expiresAt.getTime(), session.createdAt.getTime() + MAX_AGE_S * 1000);
+  if (currentExpiry <= now.getTime()) return null;
+
+  const expiresAt = new Date(now.getTime() + MAX_AGE_S * 1000);
+  const updated = await db.memberSession.updateMany({
+    where: { id: session.id, tokenHash, expiresAt: { gt: now } },
+    data: { expiresAt, createdAt: now },
+  });
+  if (updated.count !== 1) return null;
+  cookieJar.set(MEMBER_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: MAX_AGE_S,
+  });
+  return expiresAt.getTime();
 }
 
 export async function revokeMemberSessions(memberId: string) {

@@ -1,14 +1,20 @@
 import { AppShell } from '@/components/AppShell';
 import { AppStage } from '@/components/AppStage';
-import { isAdmin, isSuperAdmin } from '@/lib/auth';
+import { getAdminSessionExpiry, getSuperSessionExpiry } from '@/lib/auth';
 import { getMemberSession } from '@/lib/member-auth';
 import { getSettings } from '@/lib/settings';
+import type { SessionExpiry } from '@/components/SessionExpiryModal';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [settings, admin, superAdmin, memberSession] = await Promise.all([getSettings(), isAdmin(), isSuperAdmin(), getMemberSession()]);
+  const [settings, adminExpiry, superAdminExpiry, memberSession] = await Promise.all([getSettings(), getAdminSessionExpiry(), getSuperSessionExpiry(), getMemberSession()]);
+  const sessions: SessionExpiry[] = [
+    ...(memberSession ? [{ kind: 'member' as const, expiresAt: memberSession.expiresAt }] : []),
+    ...(adminExpiry ? [{ kind: 'admin' as const, expiresAt: adminExpiry }] : []),
+    ...(superAdminExpiry ? [{ kind: 'super-admin' as const, expiresAt: superAdminExpiry }] : []),
+  ];
   return (
-    <AppStage><AppShell letingName={settings.letingName} admin={admin} superAdmin={superAdmin} member={memberSession ? { name: memberSession.member.name } : null}>{children}</AppShell></AppStage>
+    <AppStage><AppShell letingName={settings.letingName} admin={!!adminExpiry} superAdmin={!!superAdminExpiry} member={memberSession ? { name: memberSession.member.name } : null} sessions={sessions}>{children}</AppShell></AppStage>
   );
 }

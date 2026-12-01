@@ -11,6 +11,7 @@ import { usePwaInstall } from '@/lib/pwa';
 import { ContactAdmin } from './ContactAdmin';
 import { FeedbackDialog } from './FeedbackForm';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { SessionExpiryModal, type SessionExpiry } from './SessionExpiryModal';
 import {
   IconBoard,
   IconChat,
@@ -69,7 +70,7 @@ function useIsDesktop() {
   );
 }
 
-export function AppShell({ letingName, admin, superAdmin, member, children }: { letingName: string; admin: boolean; superAdmin: boolean; member: { name: string } | null; children: ReactNode }) {
+export function AppShell({ letingName, admin, superAdmin, member, sessions, children }: { letingName: string; admin: boolean; superAdmin: boolean; member: { name: string } | null; sessions: SessionExpiry[]; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const toast = useToast();
@@ -305,6 +306,7 @@ export function AppShell({ letingName, admin, superAdmin, member, children }: { 
           {children}
         </main>
       </div>
+      <SessionExpiryModal key={sessions.map((session) => `${session.kind}:${session.expiresAt}`).join('|')} sessions={sessions} />
       {member && !admin && <nav className="member-bottom-nav" aria-label="Navigasi anggota">
         <Link href="/" aria-current={current('/')}><IconHome/><span>Beranda</span></Link>
         <Link href="/aktivitas" aria-current={current('/aktivitas')}><IconBoard/><span>Aktivitas</span></Link>
