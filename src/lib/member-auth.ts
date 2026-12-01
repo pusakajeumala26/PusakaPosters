@@ -7,6 +7,7 @@ import { db } from './db';
 import { HttpError } from './http';
 import { normalizePhone } from './validation';
 import { SESSION_MAX_AGE_MS } from './session-limits';
+import { clearInvalidSessionCookie, getMemberSessionExpiry, isMemberSessionActive } from './member-session-core';
 
 export const MEMBER_COOKIE = 'pp_member';
 export const MEMBER_SESSION_MAX_AGE_S = SESSION_MAX_AGE_MS / 1000;
@@ -40,12 +41,8 @@ async function readMemberSession(): Promise<MemberSessionView | null> {
     include: { member: true },
   });
   if (!session) return null;
-  const expiresAt = Math.min(session.expiresAt.getTime(), session.createdAt.getTime() + MAX_AGE_S * 1000);
-  if (expiresAt <= Date.now()) {
-    await db.memberSession.delete({ where: { id: session.id } }).catch(() => undefined);
-    cookieJar.delete(MEMBER_COOKIE);
-    return null;
-  }
+  const expiresAt = getMemberSessionExpiry(session, MAX_AGE_S);
+  if (!isMemberSessionActive(session, MAX_AGE_S)) return null;
   const { member, id, memberId } = session;
   return {
     sessionId: id,
@@ -69,6 +66,26 @@ async function readMemberSession(): Promise<MemberSessionView | null> {
 }
 
 export const getMemberSession = cache(readMemberSession);
+
+/** Read-only indicator used to schedule cleanup through a Route Handler, never during Server Component render. */
+export async function hasMemberSessionCookie() {
+  return Boolean((await cookies()).get(MEMBER_COOKIE)?.value);
+}
+
+/** Clear a missing or expired member cookie from a Route Handler response context. */
+export async function clearInvalidMemberSessionCookie(): Promise<boolean> {
+  const cookieJar = await cookies();
+  const token = cookieJar.get(MEMBER_COOKIE)?.value;
+  return clearInvalidSessionCookie<{ id: string; expiresAt: Date; createdAt: Date }>({
+    token,
+    maxAgeSeconds: MAX_AGE_S,
+    findSession: (value) => db.memberSession.findUnique({ where: { tokenHash: digest(value) } }),
+    deleteSession: async (value, session) => {
+      await db.memberSession.deleteMany({ where: { id: session.id, tokenHash: digest(value) } });
+    },
+    clearCookie: () => { cookieJar.delete(MEMBER_COOKIE); },
+  });
+}
 
 export async function requireMemberSession(): Promise<MemberSessionView> {
   const session = await readMemberSession();
@@ -94,7 +111,7 @@ export async function renewMemberSession(sessionId: string): Promise<number | nu
   const tokenHash = digest(token);
   const session = await db.memberSession.findUnique({ where: { tokenHash } });
   if (!session || session.id !== sessionId) return null;
-  const currentExpiry = Math.min(session.expiresAt.getTime(), session.createdAt.getTime() + MAX_AGE_S * 1000);
+  const currentExpiry = getMemberSessionExpiry(session, MAX_AGE_S);
   if (currentExpiry <= now.getTime()) return null;
 
   const expiresAt = new Date(now.getTime() + MAX_AGE_S * 1000);

@@ -70,7 +70,7 @@ function useIsDesktop() {
   );
 }
 
-export function AppShell({ letingName, admin, superAdmin, member, sessions, children }: { letingName: string; admin: boolean; superAdmin: boolean; member: { name: string } | null; sessions: SessionExpiry[]; children: ReactNode }) {
+export function AppShell({ letingName, admin, superAdmin, member, sessions, clearInvalidMemberCookie, children }: { letingName: string; admin: boolean; superAdmin: boolean; member: { name: string } | null; sessions: SessionExpiry[]; clearInvalidMemberCookie: boolean; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const toast = useToast();
@@ -80,6 +80,7 @@ export function AppShell({ letingName, admin, superAdmin, member, sessions, chil
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
+  const memberCookieCleanupStarted = useRef(false);
   const [contactsOpen, setContactsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [iosHelpOpen, setIosHelpOpen] = useState(false);
@@ -90,6 +91,14 @@ export function AppShell({ letingName, admin, superAdmin, member, sessions, chil
     setOpen(false);
     setMoreOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!clearInvalidMemberCookie || memberCookieCleanupStarted.current) return;
+    memberCookieCleanupStarted.current = true;
+    void fetch('/api/member-auth/cleanup', { method: 'POST' })
+      .then((response) => { if (response.ok) router.refresh(); })
+      .catch(() => undefined);
+  }, [clearInvalidMemberCookie, router]);
 
   useEffect(() => {
     if (!moreOpen) return;

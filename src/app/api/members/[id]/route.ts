@@ -5,6 +5,7 @@ import { assertSameOrigin, formString, HttpError, json, route } from '@/lib/http
 import { normalizeToPng, normalizeToWebp } from '@/lib/image-server';
 import { isUniqueViolation, optionalFile, parseMemberFields } from '@/lib/member-input';
 import { removePaths, uploadPng, uploadWebp } from '@/lib/supabase';
+import { commitMemberPhotoUpdate } from '@/lib/member-photo-update';
 import { editMemberPassword } from '@/lib/validation';
 
 export const runtime = 'nodejs';
@@ -45,37 +46,34 @@ export const PATCH = route(async (req: Request, ctx: Ctx) => {
   const original = originalFile ? await normalizeToWebp(originalFile, 'Foto') : null;
   const cutout = cutoutFile ? await normalizeToPng(cutoutFile, 'Foto tanpa latar') : null;
 
-  const originalPath = `${member.folder}/original.webp`;
-  const cutoutPath = `${member.folder}/cutout.png`;
-  let nextOriginalPath = member.originalPath;
-  let nextCutoutPath = member.cutoutPath;
-  let oldCutoutPath: string | null = null;
-
-  if (original) {
-    await uploadWebp(originalPath, original);
-    nextOriginalPath = originalPath;
-  }
-  if (cutout) {
-    await uploadPng(cutoutPath, cutout);
-    nextCutoutPath = cutoutPath;
-    if (member.cutoutPath && member.cutoutPath !== cutoutPath) oldCutoutPath = member.cutoutPath;
-  } else if (original && member.cutoutPath) {
-    await removePaths([member.cutoutPath]).catch(() => {});
-    nextCutoutPath = null;
-  }
-
   try {
-    await db.member.update({
-      where: { id },
-      data: {
-        name: fields.name,
-        countryCode: fields.countryCode,
-        phone: fields.phone,
-        gender: fields.gender,
-        quote: fields.quote,
-        originalPath: nextOriginalPath,
-        cutoutPath: nextCutoutPath,
-        ...(passwordHash ? { passwordHash } : {}),
+    await commitMemberPhotoUpdate({
+      folder: member.folder,
+      currentPaths: { originalPath: member.originalPath, cutoutPath: member.cutoutPath },
+      original,
+      cutout,
+      uploadWebp,
+      uploadPng,
+      removePaths,
+      readMemberPaths: async () => {
+        const current = await db.member.findUnique({ where: { id }, select: { originalPath: true, cutoutPath: true } });
+        return current ? { originalPath: current.originalPath, cutoutPath: current.cutoutPath } : null;
+      },
+      updateMember: async (paths) => {
+        const result = await db.member.updateMany({
+          where: { id, updatedAt: member.updatedAt },
+          data: {
+            name: fields.name,
+            countryCode: fields.countryCode,
+            phone: fields.phone,
+            gender: fields.gender,
+            quote: fields.quote,
+            originalPath: paths.originalPath,
+            cutoutPath: paths.cutoutPath,
+            ...(passwordHash ? { passwordHash } : {}),
+          },
+        });
+        if (result.count !== 1) throw new HttpError(409, 'Data anggota baru saja berubah. Muat ulang halaman lalu coba lagi.');
       },
     });
   } catch (e) {
@@ -87,8 +85,5 @@ export const PATCH = route(async (req: Request, ctx: Ctx) => {
     await revokeMemberSessions(id);
     if (!admin) await createMemberSession(id);
   }
-
-  if (oldCutoutPath) await removePaths([oldCutoutPath]).catch(() => {});
-
   return json({ ok: true });
 });
