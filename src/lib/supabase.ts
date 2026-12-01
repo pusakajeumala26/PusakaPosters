@@ -69,7 +69,8 @@ export async function downloadObject(path: string): Promise<Buffer> {
 
 export async function removePaths(paths: string[]) {
   if (!paths.length) return;
-  await storage().from(BUCKET).remove(paths);
+  const { error } = await storage().from(BUCKET).remove(paths);
+  if (error) throw new Error(`Penghapusan file Storage gagal: ${error.message}`);
 }
 
 /** path -> URL bertanda tangan. Path yang gagal ditandatangani dilewati. */
