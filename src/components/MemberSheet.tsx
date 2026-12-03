@@ -70,6 +70,8 @@ export function MemberSheet({ member: incomingMember, admin, onClose, onEdit }: 
       phone: activeMember.phone ?? '',
       gender: activeMember.gender,
       quote: activeMember.quote,
+      university: activeMember.university,
+      prodi: activeMember.prodi,
     });
   }
 

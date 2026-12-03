@@ -27,6 +27,8 @@ export async function downloadPhotosZip(
   const zip = new JSZip();
   zip.file('anggota.csv', buildMemberCsv(members.map((member) => ({
     name: member.name,
+    university: member.university ?? null,
+    prodi: member.prodi ?? null,
     gender: member.gender,
     countryCode: member.countryCode,
     phone: member.phone ?? '',

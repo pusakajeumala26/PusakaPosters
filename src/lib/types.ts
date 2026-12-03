@@ -13,6 +13,8 @@ export type MemberView = {
   id: string;
   name: string;
   quote: string;
+  university?: string | null;
+  prodi?: string | null;
   gender: Gender;
   countryCode: string;
   /** Untuk non-admin: "+62 •••• 1021". Untuk admin: nomor lengkap. */
@@ -59,4 +61,6 @@ export type EditableMember = {
   phone: string;
   gender: Gender;
   quote: string;
+  university?: string | null;
+  prodi?: string | null;
 };

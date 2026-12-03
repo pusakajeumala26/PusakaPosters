@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { COUNTRY_OPTIONS } from '@/lib/constants';
 import { processPhoto, STAGE_LABEL, type PhotoResult, type Stage } from '@/lib/photo';
-import { memberFields, newMemberPassword } from '@/lib/validation';
+import { newMemberFields, newMemberPassword } from '@/lib/validation';
 import { IconAlert, IconChevronLeft, IconImage, IconLock } from './icons';
 import { Select } from './Select';
 import { useToast } from './ToastProvider';
@@ -30,6 +30,8 @@ export function MemberAccessView() {
   const [name, setName] = useState('');
   const [gender, setGender] = useState('');
   const [quote, setQuote] = useState('');
+  const [university, setUniversity] = useState('');
+  const [prodi, setProdi] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [photo, setPhoto] = useState<PhotoResult | null>(null);
@@ -68,7 +70,7 @@ export function MemberAccessView() {
           body: JSON.stringify({ countryCode, phone, password }),
         });
       } else {
-        const valid = memberFields.safeParse({ name, countryCode, phone, gender, quote });
+        const valid = newMemberFields.safeParse({ name, countryCode, phone, gender, quote, university, prodi });
         if (!valid.success) throw new Error(valid.error.issues[0]?.message ?? 'Periksa kembali data anggota.');
         const validPassword = newMemberPassword.safeParse(password);
         if (!validPassword.success) throw new Error(validPassword.error.issues[0]?.message ?? 'Password tidak valid.');
@@ -79,6 +81,8 @@ export function MemberAccessView() {
         body.set('phone', valid.data.phone);
         body.set('gender', valid.data.gender);
         body.set('quote', valid.data.quote ?? '');
+        body.set('university', valid.data.university);
+        body.set('prodi', valid.data.prodi);
         body.set('password', validPassword.data);
         body.set('original', photo.original, 'original.webp');
         if (photo.cutout) body.set('cutout', photo.cutout, 'cutout.png');
@@ -161,6 +165,14 @@ export function MemberAccessView() {
               <button type="button" className={gender === 'L' ? 'gender-option selected' : 'gender-option'} aria-pressed={gender === 'L'} onClick={() => setGender('L')}>{gender === 'L' ? '⦿' : '◯'} Laki-laki</button>
               <button type="button" className={gender === 'P' ? 'gender-option selected' : 'gender-option'} aria-pressed={gender === 'P'} onClick={() => setGender('P')}>{gender === 'P' ? '⦿' : '◯'} Perempuan</button>
             </div></fieldset>
+            <div className="field">
+              <label className="lbl" htmlFor="member-university">Universitas <i>*</i></label>
+              <input id="member-university" className="inp" autoComplete="organization" maxLength={120} placeholder="Nama universitas" value={university} onChange={(e) => setUniversity(e.target.value)} required />
+            </div>
+            <div className="field">
+              <label className="lbl" htmlFor="member-prodi">Prodi <i>*</i></label>
+              <input id="member-prodi" className="inp" maxLength={120} placeholder="Program studi" value={prodi} onChange={(e) => setProdi(e.target.value)} required />
+            </div>
             <div className="field">
               <label className="lbl" htmlFor="member-quote">Quote (opsional)</label>
               <textarea id="member-quote" className="inp quote-input" maxLength={120} placeholder="Satu langkah lagi, jadi bagian dari leting Pusaka Jeumala." value={quote} onChange={(e) => setQuote(e.target.value)} />

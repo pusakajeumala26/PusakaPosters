@@ -14,7 +14,7 @@ export const MEMBER_SESSION_MAX_AGE_S = SESSION_MAX_AGE_MS / 1000;
 const MAX_AGE_S = MEMBER_SESSION_MAX_AGE_S;
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 
-export type MemberPrincipal = Pick<Member, 'id' | 'name' | 'countryCode' | 'phone' | 'gender' | 'quote' | 'status' | 'originalPath' | 'cutoutPath' | 'folder' | 'createdAt' | 'updatedAt'>;
+export type MemberPrincipal = Pick<Member, 'id' | 'name' | 'countryCode' | 'phone' | 'gender' | 'quote' | 'university' | 'prodi' | 'status' | 'originalPath' | 'cutoutPath' | 'folder' | 'createdAt' | 'updatedAt'>;
 export type MemberSessionView = { sessionId: string; memberId: string; expiresAt: number; member: MemberPrincipal };
 
 /** Create a random bearer cookie while keeping only its digest in Postgres. */
@@ -55,6 +55,8 @@ async function readMemberSession(): Promise<MemberSessionView | null> {
       phone: member.phone,
       gender: member.gender,
       quote: member.quote,
+      university: member.university,
+      prodi: member.prodi,
       status: member.status,
       originalPath: member.originalPath,
       cutoutPath: member.cutoutPath,
