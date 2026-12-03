@@ -8,14 +8,14 @@ import { preloadSegmenter } from '@/lib/segment';
 import { useDialog } from '@/lib/use-dialog';
 import { GENDER_LABELS, type EditableMember, type Gender, type MemberView } from '@/lib/types';
 import type { PresencePhase } from '@/lib/use-presence';
-import { editMemberPassword, memberFields, newMemberPassword } from '@/lib/validation';
+import { editMemberPassword, memberFields, newMemberFields, newMemberPassword } from '@/lib/validation';
 import { IconAlert, IconClose, IconImage, IconLock } from './icons';
 import { Select } from './Select';
 import { ContactAdmin } from './ContactAdmin';
 
 export type EditingState = { member: MemberView; data: EditableMember; password?: string };
 
-type Field = 'name' | 'phone' | 'gender' | 'quote' | 'pw' | 'photo';
+type Field = 'name' | 'phone' | 'gender' | 'quote' | 'university' | 'prodi' | 'pw' | 'photo';
 type Errors = Partial<Record<Field, string>>;
 
 type Props = {
@@ -49,6 +49,8 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
     phone: editing?.data.phone ?? '',
     gender: (editing?.data.gender ?? '') as Gender | '',
     quote: editing?.data.quote ?? '',
+    university: editing?.data.university ?? '',
+    prodi: editing?.data.prodi ?? '',
     pw: '',
   });
   const [errors, setErrors] = useState<Errors>({});
@@ -115,13 +117,16 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
 
   function validate(): Errors {
     const errs: Errors = {};
-    const parsed = memberFields.safeParse({
+    const fields = {
       name: f.name,
       countryCode: f.cc,
       phone: f.phone,
       gender: f.gender,
       quote: f.quote,
-    });
+      university: f.university,
+      prodi: f.prodi,
+    };
+    const parsed = (isEdit ? memberFields : newMemberFields).safeParse(fields);
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
         const key = issue.path[0] as Field | undefined;
@@ -146,7 +151,7 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
     const errs = validate();
     if (Object.values(errs).some(Boolean)) {
       setErrors(errs);
-      const first = (['name', 'phone', 'gender', 'pw', 'photo'] as Field[]).find((k) => errs[k]);
+      const first = (['name', 'phone', 'gender', 'university', 'prodi', 'pw', 'photo'] as Field[]).find((k) => errs[k]);
       if (first) ref.current?.querySelector<HTMLElement>(`[data-field="${first}"]`)?.focus();
       return;
     }
@@ -157,6 +162,8 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
     fd.set('phone', f.phone);
     fd.set('gender', f.gender);
     fd.set('quote', f.quote);
+    fd.set('university', f.university);
+    fd.set('prodi', f.prodi);
     if (f.pw) fd.set('password', f.pw);
     if (editing && !admin && editing.password) fd.set('currentPassword', editing.password);
     if (photo) {
@@ -308,6 +315,18 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
                     options={[{ value: '', label: 'Pilih gender' }, { value: 'L', label: GENDER_LABELS.L }, { value: 'P', label: GENDER_LABELS.P }]} />
                 </div>
                 <FieldError id="err-gender" message={errors.gender} />
+              </div>
+
+              <div className={fc('university')}>
+                <label className="lbl" htmlFor="f-university">Universitas {!isEdit && <i>*</i>}</label>
+                <input id="f-university" data-field="university" className="inp" autoComplete="organization" maxLength={120} placeholder="Nama universitas" value={f.university} onChange={(e) => set('university', e.target.value)} aria-invalid={inv('university')} aria-describedby={desc('university')} />
+                <FieldError id="err-university" message={errors.university} />
+              </div>
+
+              <div className={fc('prodi')}>
+                <label className="lbl" htmlFor="f-prodi">Prodi {!isEdit && <i>*</i>}</label>
+                <input id="f-prodi" data-field="prodi" className="inp" maxLength={120} placeholder="Program studi" value={f.prodi} onChange={(e) => set('prodi', e.target.value)} aria-invalid={inv('prodi')} aria-describedby={desc('prodi')} />
+                <FieldError id="err-prodi" message={errors.prodi} />
               </div>
 
               <div className={fc('pw')}>

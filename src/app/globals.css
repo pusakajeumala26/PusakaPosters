@@ -1882,6 +1882,7 @@ textarea.inp {
 .profile-details { padding: 23px 20px 22px; }
 .profile-details h3 { margin: 8px 0 2px; font-size: clamp(24px, 5vw, 34px); letter-spacing: -.055em; }
 .profile-phone { margin: 0; color: #5c5e56; font-variant-numeric: tabular-nums; }
+.profile-education { margin: 6px 0 0; color: var(--mute); font-size: 13px; }
 .profile-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
 .profile-tags > span:first-child { padding: 5px 9px; border: 1px solid #e2e2db; border-radius: 999px; color: #55574f; font-size: 11px; }
 .profile-date { margin: 15px 0 18px; color: var(--member-muted); font-size: 11px; }

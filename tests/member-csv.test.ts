@@ -5,6 +5,8 @@ import { buildMemberCsv } from '../src/lib/member-csv';
 test('member manifest CSV contains member details, paths, and spreadsheet-safe values', () => {
   const csv = buildMemberCsv([{
     name: '=HYPERLINK("https://example.com")',
+    university: 'Universitas Pusaka',
+    prodi: 'Teknik Informatika',
     gender: 'P',
     countryCode: '+62',
     phone: '81234567890',
@@ -18,6 +20,7 @@ test('member manifest CSV contains member details, paths, and spreadsheet-safe v
 
   assert.ok(csv.startsWith('\uFEFF"Nama"'));
   assert.ok(csv.includes("'=HYPERLINK("));
+  assert.ok(csv.includes('"Universitas Pusaka","Teknik Informatika","Wanita"'));
   assert.ok(csv.includes('"Wanita","62","6281234567890","Satu langkah, ""satu tujuan"""'));
   assert.ok(csv.includes('"Foto masuk","2026-12-01 17:00","anggota/raisa"'));
   assert.ok(csv.includes('"anggota/raisa/revisions/foto-original.webp","anggota/raisa/revisions/foto-cutout.png"'));

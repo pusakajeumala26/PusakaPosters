@@ -15,6 +15,13 @@ export const memberFields = z.object({
   ),
   gender: z.enum(['L', 'P'], { error: 'Pilih gender.' }),
   quote: z.string().trim().max(120, 'Quote maksimal 120 karakter.').default(''),
+  university: z.string().trim().max(120, 'Nama universitas maksimal 120 karakter.').transform((value) => value || null).nullable().default(null),
+  prodi: z.string().trim().max(120, 'Nama prodi maksimal 120 karakter.').transform((value) => value || null).nullable().default(null),
+});
+
+export const newMemberFields = memberFields.extend({
+  university: z.string().trim().min(1, 'Universitas wajib diisi.').max(120, 'Nama universitas maksimal 120 karakter.'),
+  prodi: z.string().trim().min(1, 'Prodi wajib diisi.').max(120, 'Nama prodi maksimal 120 karakter.'),
 });
 
 export const newMemberPassword = z.string().min(8, 'Buat password minimal 8 karakter.').max(72, 'Password maksimal 72 karakter.');

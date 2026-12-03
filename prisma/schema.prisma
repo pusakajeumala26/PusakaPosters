@@ -29,6 +29,8 @@ model Member {
   phone        String
   quote        String
   gender       Gender
+  university   String?
+  prodi        String?
   passwordHash String
   /// Path di bucket, mis. "nurul-aini-safira-1a2b3c4d/original.webp"
   originalPath String?
