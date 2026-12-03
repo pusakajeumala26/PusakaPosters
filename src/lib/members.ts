@@ -18,6 +18,8 @@ function toView(m: Member, admin: boolean, urls: Record<string, string>): Member
     id: m.id,
     name: m.name,
     quote: m.quote,
+    university: m.university,
+    prodi: m.prodi,
     gender: m.gender,
     countryCode: m.countryCode,
     phoneDisplay: admin ? `${m.countryCode} ${fmtPhone(m.phone)}` : maskPhone(m.countryCode, m.phone),

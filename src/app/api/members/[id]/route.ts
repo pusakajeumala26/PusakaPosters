@@ -68,6 +68,8 @@ export const PATCH = route(async (req: Request, ctx: Ctx) => {
             phone: fields.phone,
             gender: fields.gender,
             quote: fields.quote,
+            university: fields.university,
+            prodi: fields.prodi,
             originalPath: paths.originalPath,
             cutoutPath: paths.cutoutPath,
             ...(passwordHash ? { passwordHash } : {}),

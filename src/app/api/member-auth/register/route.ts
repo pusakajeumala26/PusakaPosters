@@ -4,7 +4,7 @@ import { hashPassword } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { assertSameOrigin, clientIp, formString, HttpError, json, route } from '@/lib/http';
 import { normalizeToPng, normalizeToWebp } from '@/lib/image-server';
-import { isUniqueViolation, optionalFile, parseMemberFields } from '@/lib/member-input';
+import { isUniqueViolation, optionalFile, parseNewMemberFields } from '@/lib/member-input';
 import { slugify } from '@/lib/slug';
 import { removePaths, uploadPng, uploadWebp } from '@/lib/supabase';
 import { loadSettings } from '@/lib/settings';
@@ -19,7 +19,7 @@ export const POST = route(async (req: Request) => {
   await consumeAuthLimit(`member-register:${clientIp(req)}`, 5, 60 * 60_000);
   if (!(await loadSettings()).uploadOpen) throw new HttpError(403, 'Pendaftaran dan upload sedang ditutup oleh panitia.');
   const form = await req.formData();
-  const fields = parseMemberFields(form);
+  const fields = parseNewMemberFields(form);
   const password = newMemberPassword.safeParse(formString(form.get('password')));
   if (!password.success) throw new HttpError(422, password.error.issues[0]?.message ?? 'Password tidak valid.');
   const original = await normalizeToWebp(form.get('original'), 'Foto');
@@ -35,7 +35,7 @@ export const POST = route(async (req: Request) => {
     if (cutout && cutoutPath) await uploadPng(cutoutPath, cutout);
     await db.member.create({ data: {
       id, folder, name: fields.name, countryCode: fields.countryCode, phone: fields.phone,
-      quote: fields.quote, gender: fields.gender, passwordHash, originalPath, cutoutPath,
+      quote: fields.quote, gender: fields.gender, university: fields.university, prodi: fields.prodi, passwordHash, originalPath, cutoutPath,
     } });
   } catch (error) {
     await removePaths([originalPath, ...(cutoutPath ? [cutoutPath] : [])]).catch(() => undefined);

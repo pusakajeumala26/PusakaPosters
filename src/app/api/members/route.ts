@@ -3,7 +3,7 @@ import { hashPassword, requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { assertSameOrigin, clientIp, formString, HttpError, json, rateLimit, route } from '@/lib/http';
 import { normalizeToPng, normalizeToWebp } from '@/lib/image-server';
-import { isUniqueViolation, optionalFile, parseMemberFields } from '@/lib/member-input';
+import { isUniqueViolation, optionalFile, parseNewMemberFields } from '@/lib/member-input';
 import { loadSettings } from '@/lib/settings';
 import { slugify } from '@/lib/slug';
 import { removePaths, uploadPng, uploadWebp } from '@/lib/supabase';
@@ -34,7 +34,7 @@ export const POST = route(async (req: Request) => {
   if (!settings.uploadOpen) throw new HttpError(403, 'Upload sedang ditutup oleh panitia.');
 
   const form = await req.formData();
-  const fields = parseMemberFields(form);
+  const fields = parseNewMemberFields(form);
   const password = newMemberPassword.safeParse(formString(form.get('password')));
   if (!password.success) throw new HttpError(422, password.error.issues[0]?.message ?? 'Password tidak valid.');
 
@@ -66,6 +66,8 @@ export const POST = route(async (req: Request) => {
         phone: fields.phone,
         quote: '',
         gender: fields.gender,
+        university: fields.university,
+        prodi: fields.prodi,
         passwordHash,
         originalPath,
         cutoutPath,

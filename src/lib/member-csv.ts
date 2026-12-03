@@ -3,6 +3,8 @@ import { GENDER_LABELS, type Gender, type PosterStatus } from './types';
 
 export type MemberCsvRow = {
   name: string;
+  university: string | null;
+  prodi: string | null;
   gender: Gender;
   countryCode: string;
   phone: string;
@@ -15,7 +17,7 @@ export type MemberCsvRow = {
 };
 
 const HEADER = [
-  'Nama', 'Gender', 'Kode negara', 'No HP (internasional)', 'Subjek',
+  'Nama', 'Universitas', 'Prodi', 'Gender', 'Kode negara', 'No HP (internasional)', 'Subjek',
   'Status poster', 'Diupload (WIB)', 'Folder storage', 'Foto asli', 'Foto tanpa latar',
 ];
 
@@ -37,6 +39,8 @@ function wib(value: Date | string) {
 export function buildMemberCsv(rows: MemberCsvRow[]) {
   const records = rows.map((member) => [
     member.name,
+    member.university ?? '',
+    member.prodi ?? '',
     GENDER_LABELS[member.gender],
     member.countryCode.replace('+', ''),
     `${member.countryCode.replace('+', '')}${member.phone}`,

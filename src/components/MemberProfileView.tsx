@@ -17,7 +17,7 @@ export function MemberProfileView({ member, autoEdit = false }: { member: Member
   const status = STATUS_META.find((item) => item.id === member.status)!;
   const editState: EditingState = {
     member,
-    data: { name: member.name, countryCode: member.countryCode, phone: member.phone ?? '', gender: member.gender, quote: member.quote },
+    data: { name: member.name, countryCode: member.countryCode, phone: member.phone ?? '', gender: member.gender, quote: member.quote, university: member.university, prodi: member.prodi },
   };
 
   return <>
@@ -39,6 +39,7 @@ export function MemberProfileView({ member, autoEdit = false }: { member: Member
           <span className="profile-eyebrow">ANGGOTA PUSAKA JEUMALA</span>
           <h3>{member.name}</h3>
           <p className="profile-phone">{member.phoneDisplay}</p>
+          {(member.university || member.prodi) && <p className="profile-education">{[member.university, member.prodi].filter(Boolean).join(' · ')}</p>}
           {member.quote && <p className="profile-quote">“{member.quote}”</p>}
           <div className="profile-tags"><span>{GENDER_LABELS[member.gender]}</span><span className={status.chip}>{status.label}</span></div>
           <p className="profile-date">Bergabung {formatWhen(member.createdAt)}</p>
