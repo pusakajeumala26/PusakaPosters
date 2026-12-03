@@ -64,7 +64,7 @@ export function SettingsView({ settings, members }: { settings: SettingsData; me
   const exportZip = () =>
     run('zip', async () => {
       const n = await downloadPhotosZip(members);
-      return `${n} file masuk ZIP`;
+      return `${n} foto dan data anggota CSV masuk ZIP`;
     });
 
   return (

@@ -27,6 +27,7 @@ export type MemberView = {
   /** Hanya terisi untuk admin */
   phone?: string;
   folder?: string;
+  originalPath?: string | null;
   cutoutUrl?: string | null;
   cutoutPath?: string | null;
   originalUrl?: string | null;
