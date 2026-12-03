@@ -1,4 +1,5 @@
 import type { MemberView } from './types';
+import { buildMemberCsv } from './member-csv';
 
 type Job = { path: string; url: string };
 
@@ -24,6 +25,18 @@ export async function downloadPhotosZip(
 
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
+  zip.file('anggota.csv', buildMemberCsv(members.map((member) => ({
+    name: member.name,
+    gender: member.gender,
+    countryCode: member.countryCode,
+    phone: member.phone ?? '',
+    quote: member.quote,
+    status: member.status,
+    createdAt: member.createdAt,
+    folder: member.folder ?? '',
+    originalPath: member.originalPath ?? null,
+    cutoutPath: member.cutoutPath ?? null,
+  }))));
   let done = 0;
   let next = 0;
 

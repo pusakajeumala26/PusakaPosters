@@ -29,7 +29,7 @@ export function GalleryView({ members }: { members: MemberView[] }) {
     setBusy('Menyiapkan…');
     try {
       const n = await downloadPhotosZip(chosen, (done, total) => setBusy(`${done}/${total}`));
-      toast(`${n} file masuk ZIP`);
+      toast(`${n} foto dan data anggota CSV masuk ZIP`);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'ZIP gagal dibuat.', 'error');
     } finally {

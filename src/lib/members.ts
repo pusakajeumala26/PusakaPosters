@@ -30,6 +30,7 @@ function toView(m: Member, admin: boolean, urls: Record<string, string>): Member
   if (admin) {
     view.phone = m.phone;
     view.folder = m.folder;
+    view.originalPath = m.originalPath;
     view.cutoutUrl = m.cutoutPath ? (urls[m.cutoutPath] ?? null) : null;
     view.cutoutPath = m.cutoutPath;
     view.originalUrl = m.originalPath ? (urls[m.originalPath] ?? null) : null;
