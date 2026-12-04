@@ -11,7 +11,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/cutout-refinement.test.ts tests/feedback.test.ts tests/member-csv.test.ts tests/member-fields.test.ts tests/member-photo-update.test.ts tests/member-session-core.test.ts",
+    "test": "tsx --test tests/cutout-refinement.test.ts tests/feedback.test.ts tests/member-csv.test.ts tests/member-fields.test.ts tests/member-photo-update.test.ts tests/member-session-core.test.ts tests/postgres-url.test.ts",
     "lint": "eslint src",
     "postinstall": "prisma generate && node scripts/copy-mediapipe.mjs",
     "db:migrate": "prisma migrate deploy",
