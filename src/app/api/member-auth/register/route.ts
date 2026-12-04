@@ -16,13 +16,15 @@ export const maxDuration = 30;
 export const POST = route(async (req: Request) => {
   if (!req.headers.get('origin')) throw new HttpError(403, 'Permintaan ditolak.');
   assertSameOrigin(req);
-  await consumeAuthLimit(`member-register:${clientIp(req)}`, 5, 60 * 60_000);
   if (!(await loadSettings()).uploadOpen) throw new HttpError(403, 'Pendaftaran dan upload sedang ditutup oleh panitia.');
   const form = await req.formData();
   const fields = parseNewMemberFields(form);
   const password = newMemberPassword.safeParse(formString(form.get('password')));
   if (!password.success) throw new HttpError(422, password.error.issues[0]?.message ?? 'Password tidak valid.');
-  const original = await normalizeToWebp(form.get('original'), 'Foto');
+  const originalFile = optionalFile(form.get('original'));
+  if (!originalFile) throw new HttpError(422, 'Pilih foto profil.');
+  await consumeAuthLimit(`member-register:${clientIp(req)}`, 20, 60 * 60_000);
+  const original = await normalizeToWebp(originalFile, 'Foto');
   const cutoutFile = optionalFile(form.get('cutout'));
   const cutout = cutoutFile ? await normalizeToPng(cutoutFile, 'Foto tanpa latar') : null;
   const id = randomUUID();
