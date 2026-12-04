@@ -32,6 +32,7 @@ export const settingsPatch = z.object({
   letingName: z.string().trim().min(2, 'Nama leting minimal 2 huruf.').max(60, 'Nama leting terlalu panjang.'),
   target: z.number().int('Target harus bilangan bulat.').min(1, 'Target minimal 1.').max(5000, 'Target maksimal 5000.'),
   deadline: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal tidak valid.').nullable(),
+  deadlineTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Format waktu tidak valid.').optional(),
   uploadOpen: z.boolean(),
 }).partial();
 

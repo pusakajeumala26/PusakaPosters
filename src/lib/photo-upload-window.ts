@@ -5,19 +5,40 @@ export type PhotoUploadWindow = {
   deadline: Date | null;
 };
 
-/** A deadline entered as a date remains valid through 23:59:59.999 WIB. */
-export function deadlineFromInput(yyyyMmDd: string): Date {
-  return new Date(`${yyyyMmDd}T23:59:59.999+07:00`);
+function dateParts(deadline: Date): { date: string; time: string } {
+  const local = new Date(deadline.getTime() + APP_TZ_OFFSET_MS).toISOString();
+  return { date: local.slice(0, 10), time: local.slice(11, 16) };
+}
+
+function effectiveDeadline(deadline: Date): Date {
+  const local = new Date(deadline.getTime() + APP_TZ_OFFSET_MS);
+  // Values written before time selection represented a date-only deadline at
+  // 00:00 WIB. Keep those legacy settings valid through that date.
+  if (local.getUTCHours() === 0 && local.getUTCMinutes() === 0 && local.getUTCSeconds() === 0 && local.getUTCMilliseconds() === 0) {
+    return new Date(`${local.toISOString().slice(0, 10)}T23:59:59.999+07:00`);
+  }
+  return deadline;
+}
+
+/** The chosen minute remains valid through its final millisecond in WIB. */
+export function deadlineFromInput(yyyyMmDd: string, hhMm = '23:59'): Date {
+  return new Date(`${yyyyMmDd}T${hhMm}:59.999+07:00`);
 }
 
 export function isPhotoUploadAllowed(settings: PhotoUploadWindow, now = new Date()): boolean {
-  return settings.uploadOpen && (!settings.deadline || settings.deadline.getTime() >= now.getTime());
+  return settings.uploadOpen && (!settings.deadline || effectiveDeadline(settings.deadline).getTime() >= now.getTime());
 }
 
 export function isUploadDeadlineExpired(settings: Pick<PhotoUploadWindow, 'deadline'>, now = new Date()): boolean {
-  return !!settings.deadline && settings.deadline.getTime() < now.getTime();
+  return !!settings.deadline && effectiveDeadline(settings.deadline).getTime() < now.getTime();
 }
 
 export function deadlineToInput(deadline: Date | null): string {
-  return deadline ? new Date(deadline.getTime() + APP_TZ_OFFSET_MS).toISOString().slice(0, 10) : '';
+  return deadline ? dateParts(deadline).date : '';
+}
+
+export function deadlineTimeToInput(deadline: Date | null): string {
+  if (!deadline) return '23:59';
+  const parts = dateParts(deadline);
+  return parts.time === '00:00' && effectiveDeadline(deadline).getTime() !== deadline.getTime() ? '23:59' : parts.time;
 }

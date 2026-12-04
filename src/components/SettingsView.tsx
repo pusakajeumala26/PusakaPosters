@@ -21,16 +21,18 @@ export function SettingsView({ settings, members }: { settings: SettingsData; me
   const [leting, setLeting] = useState(settings.letingName);
   const [target, setTarget] = useState(String(settings.target));
   const [deadline, setDeadline] = useState(settings.deadline);
+  const [deadlineTime, setDeadlineTime] = useState(settings.deadlineTime);
   const [manualUploadOpen, setManualUploadOpen] = useState(settings.uploadOpen);
   const [busy, setBusy] = useState<string | null>(null);
   const [refreshing, startRefresh] = useTransition();
-  const deadlineStillActive = usePhotoUploadAllowed(true, deadline);
+  const deadlineStillActive = usePhotoUploadAllowed(true, deadline, deadlineTime);
   const deadlineExpired = !!deadline && !deadlineStillActive;
 
   useEffect(() => {
     setLeting(settings.letingName);
     setTarget(String(settings.target));
     setDeadline(settings.deadline);
+    setDeadlineTime(settings.deadlineTime);
     setManualUploadOpen(settings.uploadOpen);
   }, [settings]);
 
@@ -55,6 +57,7 @@ export function SettingsView({ settings, members }: { settings: SettingsData; me
         letingName: leting,
         target: Number(target),
         deadline: deadline || null,
+        deadlineTime,
       });
       return 'Pengaturan leting disimpan';
     });
@@ -108,6 +111,11 @@ export function SettingsView({ settings, members }: { settings: SettingsData; me
               Tenggat upload
             </label>
             <DatePicker id="s-dl" value={deadline} onChange={setDeadline} />
+            <div className="deadline-time-field">
+              <label className="lbl" htmlFor="s-dl-time">Waktu tenggat (WIB)</label>
+              <input id="s-dl-time" className="inp" type="time" value={deadlineTime} onChange={(e) => setDeadlineTime(e.target.value)} disabled={!deadline} />
+              <span className="hint">Upload terkunci setelah menit yang dipilih berakhir.</span>
+            </div>
           </div>
         </div>
         <button type="submit" className="btn primary" disabled={!!busy}>
@@ -126,7 +134,7 @@ export function SettingsView({ settings, members }: { settings: SettingsData; me
               : !manualUploadOpen
                 ? 'Upload ditutup manual. Buka tombol ini dan pastikan tenggat belum lewat untuk menerima foto.'
                 : deadline
-                  ? `Upload terbuka sampai ${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date(`${deadline}T12:00:00+07:00`))} pukul 23.59 WIB.`
+                  ? `Upload terbuka sampai ${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date(`${deadline}T12:00:00+07:00`))} pukul ${deadlineTime} WIB.`
                   : 'Upload terbuka tanpa tenggat otomatis.'}</span>
           </div>
           <button
