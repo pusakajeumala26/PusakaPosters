@@ -1195,6 +1195,58 @@ textarea.inp {
   flex-wrap: wrap;
   gap: 8px;
 }
+.gallery-search-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+.gallery-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 680px);
+  min-height: 54px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 76%, var(--soft));
+  color: var(--mute);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.gallery-search:focus-within {
+  border-color: var(--blue);
+  background: var(--paper);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 15%, transparent);
+}
+.gallery-search > svg { flex: none; }
+.gallery-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+.gallery-search input::placeholder { color: var(--mute); opacity: .85; }
+.gallery-search input::-webkit-search-cancel-button { display: none; }
+.gallery-search-clear {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+.gallery-search-hint { color: var(--mute); font-size: 13px; white-space: nowrap; }
+.gallery-empty { width: 100%; border: 1px dashed var(--line); border-radius: 18px; background: color-mix(in srgb, var(--paper) 76%, var(--soft)); }
+.gallery-empty .btn { margin-top: 8px; }
 .gal {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1936,9 +1988,8 @@ textarea.inp {
 
 /* Mobile member PWA screens */
 @media (max-width: 760px) {
-  .guest-shell .top, .guest-shell .side, .guest-shell > .d-scrim { display: none !important; }
   .guest-shell .content { padding: max(20px, env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)); }
-  .member-shell .top { display: none; }
+  .member-shell .top { display: flex; }
   .member-shell .content { padding: max(16px, env(safe-area-inset-top)) 18px calc(94px + env(safe-area-inset-bottom)); }
   .member-access { width: 100%; max-width: 440px; padding: 0 0 18px; }
   .member-brand { display:flex; align-items:center; justify-content:center; gap:10px; min-height:58px; margin: 0 auto 27px; }

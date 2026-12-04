@@ -1,19 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { formatWhen, initials } from '@/lib/format';
+import { filterMembersByName } from '@/lib/gallery-search';
 import { thumbSrc } from '@/lib/thumb';
 import type { MemberView } from '@/lib/types';
 import { downloadPhotosZip } from '@/lib/zip-client';
-import { IconCheck, IconDownload } from './icons';
+import { IconCheck, IconClose, IconDownload, IconSearch } from './icons';
 import { useToast } from './ToastProvider';
 
 export function GalleryView({ members }: { members: MemberView[] }) {
   const toast = useToast();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const filteredMembers = useMemo(() => filterMembersByName(members, query), [members, query]);
 
-  const allSelected = members.length > 0 && selected.size === members.length;
+  const allVisibleSelected = filteredMembers.length > 0 && filteredMembers.every((member) => selected.has(member.id));
 
   const toggle = (id: string) =>
     setSelected((prev) => {
@@ -52,16 +55,21 @@ export function GalleryView({ members }: { members: MemberView[] }) {
         <div>
           <h2>Semua foto</h2>
           <p className="num" aria-live="polite">
-            {selected.size ? `${selected.size} foto dipilih` : `${members.length} foto, ketuk untuk memilih`}
+            {selected.size ? `${selected.size} foto dipilih` : query.trim() ? `${filteredMembers.length} dari ${members.length} anggota` : `${members.length} foto, ketuk untuk memilih`}
           </p>
         </div>
         <div className="acts">
           <button
             type="button"
             className="btn ghost"
-            onClick={() => setSelected(allSelected ? new Set() : new Set(members.map((m) => m.id)))}
+            onClick={() => setSelected((previous) => {
+              const next = new Set(previous);
+              if (allVisibleSelected) filteredMembers.forEach((member) => next.delete(member.id));
+              else filteredMembers.forEach((member) => next.add(member.id));
+              return next;
+            })}
           >
-            {allSelected ? 'Batal pilih' : 'Pilih semua'}
+            {allVisibleSelected ? 'Batal pilih hasil' : query.trim() ? 'Pilih hasil' : 'Pilih semua'}
           </button>
           <button type="button" className="btn primary" onClick={download} disabled={selected.size === 0 || !!busy}>
             <IconDownload size={18} />
@@ -70,8 +78,35 @@ export function GalleryView({ members }: { members: MemberView[] }) {
         </div>
       </div>
 
+      <div className="gallery-search-row">
+        <div className="gallery-search">
+          <IconSearch size={20} />
+          <input
+            id="gallery-member-search"
+            type="search"
+            aria-label="Cari nama anggota"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Cari nama anggota…"
+            autoComplete="off"
+            aria-describedby="gallery-search-hint"
+          />
+          {query && <button type="button" className="gallery-search-clear" aria-label="Hapus pencarian" onClick={() => setQuery('')}><IconClose size={18} /></button>}
+        </div>
+        <span id="gallery-search-hint" className="gallery-search-hint" aria-live="polite">
+          {query.trim() ? `${filteredMembers.length} hasil` : 'Cari berdasarkan nama'}
+        </span>
+      </div>
+
+      {filteredMembers.length === 0 ? (
+        <div className="empty gallery-empty" role="status">
+          <b>Nama anggota tidak ditemukan</b>
+          <p>Coba periksa ejaan atau gunakan nama yang lebih singkat.</p>
+          <button type="button" className="btn ghost" onClick={() => setQuery('')}>Hapus pencarian</button>
+        </div>
+      ) : (
       <div className="gal">
-        {members.map((m) => {
+        {filteredMembers.map((m) => {
           const on = selected.has(m.id);
           return (
             <button key={m.id} type="button" className={on ? 'tile on' : 'tile'} aria-pressed={on} onClick={() => toggle(m.id)}>
@@ -94,6 +129,7 @@ export function GalleryView({ members }: { members: MemberView[] }) {
           );
         })}
       </div>
+      )}
     </>
   );
 }
