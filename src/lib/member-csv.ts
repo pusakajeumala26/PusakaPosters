@@ -17,7 +17,7 @@ export type MemberCsvRow = {
 };
 
 const HEADER = [
-  'Nama', 'Universitas', 'Prodi', 'Gender', 'Kode negara', 'No HP (internasional)', 'Subjek',
+  'Nama', 'Universitas', 'Prodi', 'Gender', 'Kode negara', 'No HP', 'WhatsApp', 'Subjek',
   'Status poster', 'Diupload (WIB)', 'Folder storage', 'Foto asli', 'Foto tanpa latar',
 ];
 
@@ -26,9 +26,25 @@ const STATUS_LABEL: Record<PosterStatus, string> = {
 };
 
 /** Escape CSV fields and neutralize formula-like user input for spreadsheet apps. */
-function cell(value: string) {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+function cell(value: string, allowGeneratedFormula = false) {
+  const safe = !allowGeneratedFormula && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   return `"${safe.replace(/"/g, '""')}"`;
+}
+
+/** A spreadsheet formula built only from normalized phone digits, never user text. */
+function whatsappCell(countryCode: string, phone: string) {
+  const code = countryCode.replace(/\D/g, '');
+  const digits = phone.replace(/\D/g, '').replace(/^0+/, '');
+  if (!code || digits.length < 8 || digits.length > 15) return '';
+  const display = formatPhone(digits);
+  return `=HYPERLINK("https://wa.me/${code}${digits}","${display}")`;
+}
+
+/** Formats a normalized national number as text so Excel won't use scientific notation. */
+function formatPhone(digits: string) {
+  const groups = [digits.slice(0, 3), digits.slice(3, 7)];
+  for (let i = 7; i < digits.length; i += 4) groups.push(digits.slice(i, i + 4));
+  return groups.filter(Boolean).join('-');
 }
 
 function wib(value: Date | string) {
@@ -42,15 +58,16 @@ export function buildMemberCsv(rows: MemberCsvRow[]) {
     member.university ?? '',
     member.prodi ?? '',
     GENDER_LABELS[member.gender],
-    member.countryCode.replace('+', ''),
-    `${member.countryCode.replace('+', '')}${member.phone}`,
+    member.countryCode.replace(/\D/g, ''),
+    formatPhone(member.phone.replace(/\D/g, '').replace(/^0+/, '')),
+    whatsappCell(member.countryCode, member.phone),
     member.quote,
     STATUS_LABEL[member.status],
     wib(member.createdAt),
     member.folder,
     member.originalPath ?? '',
     member.cutoutPath ?? '',
-  ].map(cell).join(','));
+  ].map((value, index) => cell(value, index === 6)).join(','));
 
-  return `\uFEFF${[HEADER.map(cell).join(','), ...records].join('\r\n')}\r\n`;
+  return `\uFEFF${[HEADER.map((value) => cell(value)).join(','), ...records].join('\r\n')}\r\n`;
 }
