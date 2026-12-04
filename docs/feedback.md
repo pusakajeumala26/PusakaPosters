@@ -2,7 +2,7 @@
 
 ## Alur
 
-1. Pengunjung membuka modal **Beri Feedback**: otomatis sekitar 3 detik setelah beranda dimuat (bisa dilewati; muncul lagi setiap halaman dimuat ulang) atau lewat menu samping (Beri Feedback). Halaman penuh `/masukan` tetap tersedia. Admin yang sedang masuk tidak diganggu modal otomatis.
+1. Pengunjung membuka modal **Beri Feedback** lewat menu samping. Halaman penuh `/masukan` juga tersedia. Form tidak dibuka otomatis.
 2. `POST /api/feedback` (multipart) memvalidasi isian, lalu **menyimpan ke database lebih dulu** (tabel `Feedback`, status `QUEUED`). Setelah respons dikirim (`after()`), server mencoba mengirim ke portfolio. Pengunjung tidak kehilangan masukan walau portfolio sedang bermasalah.
 3. Pengiriman ulang otomatis: dari cron harian (`vercel.json`, `/api/cron/feedback`), saat admin membuka halaman Feedback, dan setelah tiap kiriman baru. Admin juga bisa menekan **Kirim ulang** per baris.
 
@@ -64,4 +64,4 @@ Peran dipilih dari daftar umum (Mahasiswa, Pelajar, Engineer, Desainer, Pengusah
 
 ## Super Admin
 
-Menu **Super Admin** (MCP Server dan Security) tampil di sidebar untuk semua pengunjung dengan ikon gembok. Membukanya meminta `SUPER_ADMIN_PASSWORD` (terpisah dari password admin; login admin tidak membukanya). Sesi super admin berlaku 15 menit, bisa dikunci lewat tombol **Kunci super admin**, dan dicek di server pada setiap API terkait. Koneksi portfolio ada di tab MCP Server; ganti password admin ada di tab Security.
+Menu **Super Admin** (MCP Server dan Security) tampil di sidebar untuk pengunjung dan admin yang belum membuka akses super admin; menu tidak ditampilkan pada navigasi akun anggota biasa. Membukanya meminta `SUPER_ADMIN_PASSWORD` (terpisah dari password admin; login admin tidak membukanya). Sesi super admin aktif 30 menit, dengan modal pengingat 5 menit sebelum kedaluwarsa yang menyediakan aksi perpanjang atau logout. Sesi diverifikasi di server pada setiap API terkait. Koneksi portfolio ada di tab MCP Server; ganti password admin dan reset password anggota ada di tab Security. Detail masa sesi ada di [arsitektur](architecture.md).
