@@ -2404,3 +2404,46 @@ body::before {
 @media (prefers-reduced-motion:reduce) {
   .more-menu { animation:none; }
 }
+
+/* Theme contrast audit: semantic surfaces and selected states must keep readable foregrounds. */
+:root[data-theme="dark"] {
+  --selected-bg: #4f8cff;
+  --selected-fg: #081426;
+  --skeleton-base: #17253d;
+  --skeleton-highlight: #24344e;
+  --splash-shimmer: rgba(255,255,255,.12);
+}
+:root[data-theme="light"] {
+  --selected-bg: #2168df;
+  --selected-fg: #ffffff;
+  --skeleton-base: #e5ebf4;
+  --skeleton-highlight: #f5f8fc;
+  --splash-shimmer: rgba(255,255,255,.72);
+}
+
+.toast { background:var(--soft-2);color:var(--ink);border:1px solid var(--line); }
+.splash-screen { background:var(--paper); }
+.splash-screen::after { background:linear-gradient(90deg,transparent,var(--splash-shimmer),transparent); }
+.skeleton { background:linear-gradient(100deg,var(--skeleton-base) 20%,var(--skeleton-highlight) 43%,var(--skeleton-base) 61%);background-size:220% 100%; }
+@media(prefers-reduced-motion:reduce) { .skeleton { animation:none;background:var(--skeleton-base); } }
+
+.date-day.selected,.round.on,.seg button[aria-pressed='true'],.chip-posting {
+  background:var(--selected-bg);
+  color:var(--selected-fg);
+}
+.chip-posting { border-color:var(--selected-bg); }
+.round:hover { background:var(--soft); }
+.switch.on { background:var(--selected-bg);border-color:var(--selected-bg); }
+.switch.on i { background:var(--selected-fg); }
+
+:root[data-theme="dark"] .stat.dark { background:var(--soft-2);color:var(--ink);border-color:var(--line); }
+:root[data-theme="dark"] .stat.dark .stat-cap,:root[data-theme="dark"] .stat.dark .stat-foot { color:var(--mute); }
+:root[data-theme="dark"] .stat.dark .prog { background:var(--line); }
+:root[data-theme="dark"] .stat.dark .prog i { background:var(--blue); }
+:root[data-theme="dark"] .gate .ic { background:var(--soft-2);color:var(--blue); }
+.gate p { color:var(--mute); }
+.skip { background:var(--ink);color:var(--paper); }
+:root[data-theme="dark"] .security-lock-card { background:var(--soft-2);color:var(--ink); }
+.security-lock-card .btn { background:var(--paper);border-color:var(--paper);color:var(--ink); }
+.security-lock-card .btn:hover { filter:brightness(.92); }
+:root[data-theme="dark"] .security-unlock-form .lbl { color:var(--ink); }
