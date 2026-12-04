@@ -23,7 +23,7 @@ type Props = {
   presence: PresencePhase;
   editing: EditingState | null;
   admin: boolean;
-  uploadOpen: boolean;
+  uploadAllowed: boolean;
   onClose: () => void;
   onDone: (message: string) => void;
 };
@@ -38,10 +38,11 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-export function UploadModal({ open, presence, editing, admin, uploadOpen, onClose, onDone }: Props) {
+export function UploadModal({ open, presence, editing, admin, uploadAllowed, onClose, onDone }: Props) {
   const ref = useDialog<HTMLFormElement>(onClose, open);
   const isEdit = !!editing;
-  const closed = !uploadOpen && !isEdit;
+  const closed = !uploadAllowed && !isEdit;
+  const photoLocked = !uploadAllowed && isEdit;
 
   const [f, setF] = useState({
     name: editing?.data.name ?? '',
@@ -112,6 +113,7 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
   }
 
   function onPickPhoto(e: ChangeEvent<HTMLInputElement>) {
+    if (photoLocked) return;
     const file = e.target.files?.[0];
     e.target.value = ''; // izinkan memilih file yang sama lagi
     if (file) void runPhoto(file);
@@ -164,7 +166,7 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
     fd.set('university', f.university);
     fd.set('prodi', f.prodi);
     if (f.pw) fd.set('password', f.pw);
-    if (photo) {
+    if (photo && !photoLocked) {
       fd.set('original', photo.original, 'original.webp');
       if (photo.cutout) fd.set('cutout', photo.cutout, 'cutout.png');
     }
@@ -237,6 +239,7 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
           </>
         ) : (
           <>
+            {photoLocked && <div className="notice" role="status"><IconLock size={20} /><div><b>Tenggat penggantian foto telah tercapai</b><p>Foto profil dikunci. Anda tetap dapat memperbarui data profil tanpa memilih foto baru.</p></div></div>}
             {formError && (
               <div className="alert" role="alert">
                 <IconAlert size={18} />
@@ -358,11 +361,12 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
                 <span className="lbl" id="f-photo-l">
                   Foto
                 </span>
-                <label className="drop" onClick={preloadSegmenter}>
+                <label className={photoLocked ? 'drop is-locked' : 'drop'} onClick={() => { if (!photoLocked) preloadSegmenter(); }}>
                   <input
                     data-field="photo"
                     className="sr"
                     type="file"
+                    disabled={photoLocked}
                     accept="image/jpeg,image/png,image/webp"
                     aria-labelledby="f-photo-l"
                     aria-describedby={errors.photo ? 'err-photo' : 'photo-sub'}
@@ -382,7 +386,9 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
                     <b>
                       {processing
                         ? 'Memproses foto…'
-                        : photo
+                        : photoLocked
+                          ? 'Penggantian foto dikunci'
+                          : photo
                           ? 'Foto siap dikirim'
                           : existingPhoto
                             ? 'Foto saat ini'
@@ -391,7 +397,9 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
                     <span className="drop-sub" id="photo-sub">
                       {processing && stage
                         ? STAGE_LABEL[stage]
-                        : photo
+                        : photoLocked
+                          ? 'Tenggat upload foto telah tercapai.'
+                          : photo
                           ? photo.cutout
                             ? 'Latar belakang sudah dihapus. Ketuk untuk mengganti.'
                             : 'Ketuk untuk mengganti foto.'

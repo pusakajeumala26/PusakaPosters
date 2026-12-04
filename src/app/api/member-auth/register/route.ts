@@ -9,6 +9,7 @@ import { slugify } from '@/lib/slug';
 import { removePaths, uploadPng, uploadWebp } from '@/lib/supabase';
 import { loadSettings } from '@/lib/settings';
 import { newMemberPassword } from '@/lib/validation';
+import { isPhotoUploadAllowed } from '@/lib/photo-upload-window';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -16,7 +17,7 @@ export const maxDuration = 30;
 export const POST = route(async (req: Request) => {
   if (!req.headers.get('origin')) throw new HttpError(403, 'Permintaan ditolak.');
   assertSameOrigin(req);
-  if (!(await loadSettings()).uploadOpen) throw new HttpError(403, 'Pendaftaran dan upload sedang ditutup oleh panitia.');
+  if (!isPhotoUploadAllowed(await loadSettings())) throw new HttpError(403, 'Pendaftaran dan upload foto sedang ditutup. Hubungi panitia untuk informasi tenggat.');
   const form = await req.formData();
   const fields = parseNewMemberFields(form);
   const password = newMemberPassword.safeParse(formString(form.get('password')));
@@ -32,6 +33,8 @@ export const POST = route(async (req: Request) => {
   const originalPath = `${folder}/original.webp`;
   const cutoutPath = cutout ? `${folder}/cutout.png` : null;
   const passwordHash = await hashPassword(password.data);
+  // Image processing may take time; enforce the deadline again before upload.
+  if (!isPhotoUploadAllowed(await loadSettings())) throw new HttpError(403, 'Tenggat upload telah tercapai. Pendaftaran dan upload foto ditutup.');
   try {
     await uploadWebp(originalPath, original);
     if (cutout && cutoutPath) await uploadPng(cutoutPath, cutout);

@@ -5,6 +5,7 @@ import { assertSameOrigin, clientIp, formString, HttpError, json, rateLimit, rou
 import { normalizeToPng, normalizeToWebp } from '@/lib/image-server';
 import { isUniqueViolation, optionalFile, parseNewMemberFields } from '@/lib/member-input';
 import { loadSettings } from '@/lib/settings';
+import { isPhotoUploadAllowed } from '@/lib/photo-upload-window';
 import { slugify } from '@/lib/slug';
 import { removePaths, uploadPng, uploadWebp } from '@/lib/supabase';
 import { newMemberPassword } from '@/lib/validation';
@@ -31,7 +32,7 @@ export const POST = route(async (req: Request) => {
   rateLimit(`upload:${clientIp(req)}`, 10, 10 * 60_000);
 
   const settings = await loadSettings();
-  if (!settings.uploadOpen) throw new HttpError(403, 'Upload sedang ditutup oleh panitia.');
+  if (!isPhotoUploadAllowed(settings)) throw new HttpError(403, 'Pendaftaran dan upload foto sedang ditutup. Hubungi panitia untuk informasi tenggat.');
 
   const form = await req.formData();
   const fields = parseNewMemberFields(form);
@@ -53,6 +54,10 @@ export const POST = route(async (req: Request) => {
   const originalPath = `${folder}/original.webp`;
   const cutoutPath = cutout ? `${folder}/cutout.png` : null;
   const passwordHash = await hashPassword(password.data);
+
+  // Re-check immediately before the first storage write so lengthy image
+  // processing cannot carry a new upload past the configured deadline.
+  if (!isPhotoUploadAllowed(await loadSettings())) throw new HttpError(403, 'Tenggat upload telah tercapai. Pendaftaran dan upload foto ditutup.');
 
   try {
     await uploadWebp(originalPath, original);

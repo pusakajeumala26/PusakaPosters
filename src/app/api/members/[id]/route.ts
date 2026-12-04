@@ -7,6 +7,8 @@ import { isUniqueViolation, optionalFile, parseMemberFields } from '@/lib/member
 import { removePaths, uploadPng, uploadWebp } from '@/lib/supabase';
 import { commitMemberPhotoUpdate } from '@/lib/member-photo-update';
 import { editMemberPassword } from '@/lib/validation';
+import { loadSettings } from '@/lib/settings';
+import { isPhotoUploadAllowed } from '@/lib/photo-upload-window';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -44,8 +46,15 @@ export const PATCH = route(async (req: Request, ctx: Ctx) => {
 
   const originalFile = optionalFile(form.get('original'));
   const cutoutFile = optionalFile(form.get('cutout'));
+  if ((originalFile || cutoutFile) && !isPhotoUploadAllowed(await loadSettings())) {
+    throw new HttpError(403, 'Tenggat penggantian foto telah tercapai. Data profil masih dapat diperbarui tanpa mengganti foto.');
+  }
   const original = originalFile ? await normalizeToWebp(originalFile, 'Foto') : null;
   const cutout = cutoutFile ? await normalizeToPng(cutoutFile, 'Foto tanpa latar') : null;
+
+  if ((original || cutout) && !isPhotoUploadAllowed(await loadSettings())) {
+    throw new HttpError(403, 'Tenggat penggantian foto telah tercapai. Data profil masih dapat diperbarui tanpa mengganti foto.');
+  }
 
   try {
     await commitMemberPhotoUpdate({

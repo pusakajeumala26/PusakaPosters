@@ -8,6 +8,7 @@ import { thumbPath } from './thumb';
 import type { MemberView, SettingsView, Stats } from './types';
 import { requireMemberSession } from './member-auth';
 import { HttpError } from './http';
+import { deadlineToInput } from './photo-upload-window';
 
 const DAY_MS = 86_400_000;
 const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -104,9 +105,7 @@ export function toSettingsView(s: Setting): SettingsView {
   return {
     letingName: s.letingName,
     target: s.target,
-    deadline: s.deadline ? new Date(s.deadline.getTime() + APP_TZ_OFFSET_MS).toISOString().slice(0, 10) : '',
+    deadline: deadlineToInput(s.deadline),
     uploadOpen: s.uploadOpen,
   };
 }
-
-export const deadlineFromInput = (yyyyMmDd: string) => new Date(`${yyyyMmDd}T00:00:00+07:00`);
