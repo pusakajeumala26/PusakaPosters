@@ -8,12 +8,12 @@ import { preloadSegmenter } from '@/lib/segment';
 import { useDialog } from '@/lib/use-dialog';
 import { GENDER_LABELS, type EditableMember, type Gender, type MemberView } from '@/lib/types';
 import type { PresencePhase } from '@/lib/use-presence';
-import { editMemberPassword, memberFields, newMemberFields, newMemberPassword } from '@/lib/validation';
+import { memberFields, newMemberFields, newMemberPassword } from '@/lib/validation';
 import { IconAlert, IconClose, IconImage, IconLock } from './icons';
 import { Select } from './Select';
 import { ContactAdmin } from './ContactAdmin';
 
-export type EditingState = { member: MemberView; data: EditableMember; password?: string };
+export type EditingState = { member: MemberView; data: EditableMember };
 
 type Field = 'name' | 'phone' | 'gender' | 'quote' | 'university' | 'prodi' | 'pw' | 'photo';
 type Errors = Partial<Record<Field, string>>;
@@ -61,6 +61,7 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
   const [photo, setPhoto] = useState<PhotoResult | null>(null);
   const [stage, setStage] = useState<Stage | null>(null);
   const [photoError, setPhotoError] = useState('');
+  const [canRetryPhoto, setCanRetryPhoto] = useState(false);
   const lastFile = useRef<File | null>(null);
   const token = useRef(0);
   const photoRef = useRef<PhotoResult | null>(null);
@@ -86,6 +87,7 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
   async function runPhoto(file: File) {
     const mine = ++token.current;
     lastFile.current = file;
+    setCanRetryPhoto(true);
     setPhotoError('');
     setErrors((p) => ({ ...p, photo: undefined }));
     setPhoto((old) => {
@@ -136,9 +138,6 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
     if (!isEdit) {
       const p = newMemberPassword.safeParse(f.pw);
       if (!p.success) errs.pw = p.error.issues[0]?.message;
-    } else if (f.pw) {
-      const p = editMemberPassword.safeParse(f.pw);
-      if (!p.success) errs.pw = p.error.issues[0]?.message;
     }
     if (stage) errs.photo = 'Tunggu sampai foto selesai diproses.';
     else if (!isEdit && !photo) errs.photo = 'Pilih foto dulu.';
@@ -165,7 +164,6 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
     fd.set('university', f.university);
     fd.set('prodi', f.prodi);
     if (f.pw) fd.set('password', f.pw);
-    if (editing && !admin && editing.password) fd.set('currentPassword', editing.password);
     if (photo) {
       fd.set('original', photo.original, 'original.webp');
       if (photo.cutout) fd.set('cutout', photo.cutout, 'cutout.png');
@@ -329,7 +327,7 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
                 <FieldError id="err-prodi" message={errors.prodi} />
               </div>
 
-              <div className={fc('pw')}>
+              {!isEdit && <div className={fc('pw')}>
                 <label className="lbl" htmlFor="f-pw">
                   {isEdit ? 'Password baru (opsional)' : 'Password'}
                 </label>
@@ -351,10 +349,10 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
                   </button>
                 </div>
                 <div className="hint" id="pw-hint">
-                  <span>Dipakai kalau kamu ingin mengubah datamu nanti.</span>
+                  <span>Dipakai untuk masuk ke akun anggota.</span>
                 </div>
                 <FieldError id="err-pw" message={errors.pw} />
-              </div>
+              </div>}
 
               <div className={fc('photo')}>
                 <span className="lbl" id="f-photo-l">
@@ -415,7 +413,7 @@ export function UploadModal({ open, presence, editing, admin, uploadOpen, onClos
                     <IconAlert size={18} />
                     <div>
                       <span>{photo.cutoutError}</span>
-                      {lastFile.current && (
+                      {canRetryPhoto && (
                         <div style={{ marginTop: 8 }}>
                           <button
                             type="button"

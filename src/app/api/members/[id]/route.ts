@@ -1,4 +1,4 @@
-import { checkAdmin, hashPassword } from '@/lib/auth';
+import { checkAdmin, hashPassword, isSuperAdmin } from '@/lib/auth';
 import { createMemberSession, requireMemberSession, revokeMemberSessions } from '@/lib/member-auth';
 import { db } from '@/lib/db';
 import { assertSameOrigin, formString, HttpError, json, route } from '@/lib/http';
@@ -33,6 +33,7 @@ export const PATCH = route(async (req: Request, ctx: Ctx) => {
 
   const fields = parseMemberFields(form);
   const newPw = formString(form.get('password'));
+  if (newPw && !(await isSuperAdmin())) throw new HttpError(403, 'Reset password anggota hanya dapat dilakukan super-admin.');
   const passwordHash = newPw ? await hashPassword(editMemberPassword.parse(newPw)) : undefined;
 
   const clash = await db.member.findFirst({
