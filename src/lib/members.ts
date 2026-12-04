@@ -8,7 +8,7 @@ import { thumbPath } from './thumb';
 import type { MemberView, SettingsView, Stats } from './types';
 import { requireMemberSession } from './member-auth';
 import { HttpError } from './http';
-import { deadlineToInput } from './photo-upload-window';
+import { deadlineTimeToInput, deadlineToInput } from './photo-upload-window';
 
 const DAY_MS = 86_400_000;
 const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -106,6 +106,7 @@ export function toSettingsView(s: Setting): SettingsView {
     letingName: s.letingName,
     target: s.target,
     deadline: deadlineToInput(s.deadline),
+    deadlineTime: deadlineTimeToInput(s.deadline),
     uploadOpen: s.uploadOpen,
   };
 }

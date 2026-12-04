@@ -12,10 +12,10 @@ import { IconImage, IconLock } from './icons';
 import { MemberPasswordView } from './MemberPasswordView';
 import { usePhotoUploadAllowed } from '@/lib/use-photo-upload-window';
 
-export function MemberProfileView({ member, autoEdit = false, uploadOpen = true, deadline = '' }: { member: MemberView; autoEdit?: boolean; uploadOpen?: boolean; deadline?: string }) {
+export function MemberProfileView({ member, autoEdit = false, uploadOpen = true, deadline = '', deadlineTime = '23:59' }: { member: MemberView; autoEdit?: boolean; uploadOpen?: boolean; deadline?: string; deadlineTime?: string }) {
   const router = useRouter();
   const [editing, setEditing] = useState(autoEdit);
-  const uploadAllowed = usePhotoUploadAllowed(uploadOpen, deadline);
+  const uploadAllowed = usePhotoUploadAllowed(uploadOpen, deadline, deadlineTime);
   const presence = usePresence(editing, 340);
   const status = STATUS_META.find((item) => item.id === member.status)!;
   const editState: EditingState = {

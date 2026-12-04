@@ -18,13 +18,13 @@ export const PATCH = route(async (req: Request) => {
       ...(patch.letingName !== undefined ? { letingName: patch.letingName } : {}),
       ...(patch.target !== undefined ? { target: patch.target } : {}),
       ...(patch.uploadOpen !== undefined ? { uploadOpen: patch.uploadOpen } : {}),
-      ...(patch.deadline ? { deadline: deadlineFromInput(patch.deadline) } : {}),
+      ...(patch.deadline ? { deadline: deadlineFromInput(patch.deadline, patch.deadlineTime) } : {}),
     },
     update: {
       ...(patch.letingName !== undefined ? { letingName: patch.letingName } : {}),
       ...(patch.target !== undefined ? { target: patch.target } : {}),
       ...(patch.uploadOpen !== undefined ? { uploadOpen: patch.uploadOpen } : {}),
-      ...(patch.deadline !== undefined ? { deadline: patch.deadline ? deadlineFromInput(patch.deadline) : null } : {}),
+      ...(patch.deadline !== undefined ? { deadline: patch.deadline ? deadlineFromInput(patch.deadline, patch.deadlineTime) : null } : {}),
     },
   });
   return json({ ok: true });

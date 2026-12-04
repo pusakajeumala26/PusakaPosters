@@ -51,6 +51,8 @@ export type SettingsView = {
   target: number;
   /** YYYY-MM-DD (WIB) atau string kosong */
   deadline: string;
+  /** HH:mm (WIB) */
+  deadlineTime: string;
   uploadOpen: boolean;
 };
 

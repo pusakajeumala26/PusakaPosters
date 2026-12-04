@@ -22,7 +22,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
   </div>;
 }
 
-export function MemberAccessView({ uploadOpen = true, deadline = '' }: { uploadOpen?: boolean; deadline?: string }) {
+export function MemberAccessView({ uploadOpen = true, deadline = '', deadlineTime = '23:59' }: { uploadOpen?: boolean; deadline?: string; deadlineTime?: string }) {
   const router = useRouter();
   const toast = useToast();
   const [mode, setMode] = useState<Mode>('register');
@@ -39,7 +39,7 @@ export function MemberAccessView({ uploadOpen = true, deadline = '' }: { uploadO
   const [stage, setStage] = useState<Stage | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const registrationOpen = usePhotoUploadAllowed(uploadOpen, deadline);
+  const registrationOpen = usePhotoUploadAllowed(uploadOpen, deadline, deadlineTime);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.previewUrl); }, [photo]);
