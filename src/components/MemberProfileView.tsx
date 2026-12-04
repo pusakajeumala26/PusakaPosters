@@ -10,10 +10,12 @@ import { usePresence } from '@/lib/use-presence';
 import { UploadModal, type EditingState } from './UploadModal';
 import { IconImage, IconLock } from './icons';
 import { MemberPasswordView } from './MemberPasswordView';
+import { usePhotoUploadAllowed } from '@/lib/use-photo-upload-window';
 
-export function MemberProfileView({ member, autoEdit = false }: { member: MemberView; autoEdit?: boolean }) {
+export function MemberProfileView({ member, autoEdit = false, uploadOpen = true, deadline = '' }: { member: MemberView; autoEdit?: boolean; uploadOpen?: boolean; deadline?: string }) {
   const router = useRouter();
   const [editing, setEditing] = useState(autoEdit);
+  const uploadAllowed = usePhotoUploadAllowed(uploadOpen, deadline);
   const presence = usePresence(editing, 340);
   const status = STATUS_META.find((item) => item.id === member.status)!;
   const editState: EditingState = {
@@ -55,7 +57,7 @@ export function MemberProfileView({ member, autoEdit = false }: { member: Member
       <div className="profile-caption"><span>PROFIL PRIBADI</span><span>·</span><span>Diperbarui setiap kali kamu menyimpan perubahan</span></div>
     </section>
     <MemberPasswordView />
-    {presence.present && <UploadModal open={editing} presence={presence.phase} editing={editState} admin={false} uploadOpen={true} onClose={() => setEditing(false)} onDone={() => { setEditing(false); router.refresh(); }} />}
+    {presence.present && <UploadModal open={editing} presence={presence.phase} editing={editState} admin={false} uploadAllowed={uploadAllowed} onClose={() => setEditing(false)} onDone={() => { setEditing(false); router.refresh(); }} />}
   </>;
 }
 

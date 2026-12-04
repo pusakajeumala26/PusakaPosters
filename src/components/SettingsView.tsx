@@ -6,6 +6,7 @@ import type { MemberView, SettingsView as SettingsData } from '@/lib/types';
 import { downloadPhotosZip } from '@/lib/zip-client';
 import { DatePicker } from './DatePicker';
 import { useToast } from './ToastProvider';
+import { usePhotoUploadAllowed } from '@/lib/use-photo-upload-window';
 
 async function patch(url: string, body: unknown, method = 'PATCH') {
   const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -20,13 +21,17 @@ export function SettingsView({ settings, members }: { settings: SettingsData; me
   const [leting, setLeting] = useState(settings.letingName);
   const [target, setTarget] = useState(String(settings.target));
   const [deadline, setDeadline] = useState(settings.deadline);
+  const [manualUploadOpen, setManualUploadOpen] = useState(settings.uploadOpen);
   const [busy, setBusy] = useState<string | null>(null);
   const [refreshing, startRefresh] = useTransition();
+  const deadlineStillActive = usePhotoUploadAllowed(true, deadline);
+  const deadlineExpired = !!deadline && !deadlineStillActive;
 
   useEffect(() => {
     setLeting(settings.letingName);
     setTarget(String(settings.target));
     setDeadline(settings.deadline);
+    setManualUploadOpen(settings.uploadOpen);
   }, [settings]);
 
   async function run(key: string, fn: () => Promise<string | void>) {
@@ -58,6 +63,7 @@ export function SettingsView({ settings, members }: { settings: SettingsData; me
   const toggleOpen = () =>
     run('open', async () => {
       await patch('/api/admin/settings', { uploadOpen: !settings.uploadOpen });
+      setManualUploadOpen(!settings.uploadOpen);
       return settings.uploadOpen ? 'Upload ditutup' : 'Upload dibuka';
     });
 
@@ -115,14 +121,20 @@ export function SettingsView({ settings, members }: { settings: SettingsData; me
         <div className="switch-row">
           <div>
             <b id="open-l">Terima upload baru</b>
-            <span>{settings.uploadOpen ? 'Anggota bisa upload sekarang.' : 'Ditutup. Tombol Upload menampilkan pemberitahuan.'}</span>
+            <span>{deadlineExpired
+              ? 'Tenggat telah lewat. Pendaftaran dan penggantian foto terkunci otomatis. Atur tanggal baru untuk membukanya kembali.'
+              : !manualUploadOpen
+                ? 'Upload ditutup manual. Buka tombol ini dan pastikan tenggat belum lewat untuk menerima foto.'
+                : deadline
+                  ? `Upload terbuka sampai ${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date(`${deadline}T12:00:00+07:00`))} pukul 23.59 WIB.`
+                  : 'Upload terbuka tanpa tenggat otomatis.'}</span>
           </div>
           <button
             type="button"
             role="switch"
-            aria-checked={settings.uploadOpen}
+            aria-checked={manualUploadOpen}
             aria-labelledby="open-l"
-            className={settings.uploadOpen ? 'switch on' : 'switch'}
+            className={manualUploadOpen ? 'switch on' : 'switch'}
             onClick={toggleOpen}
             disabled={!!busy}
           >

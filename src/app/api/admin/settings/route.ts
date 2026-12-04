@@ -1,7 +1,7 @@
 import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { assertSameOrigin, json, readJson, route } from '@/lib/http';
-import { deadlineFromInput } from '@/lib/members';
+import { deadlineFromInput } from '@/lib/photo-upload-window';
 import { settingsPatch } from '@/lib/validation';
 
 export const runtime = 'nodejs';

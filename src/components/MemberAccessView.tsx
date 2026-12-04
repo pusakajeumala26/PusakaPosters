@@ -11,6 +11,7 @@ import { IconAlert, IconChevronLeft, IconImage, IconLock } from './icons';
 import { Select } from './Select';
 import { useToast } from './ToastProvider';
 import { ContactAdmin } from './ContactAdmin';
+import { usePhotoUploadAllowed } from '@/lib/use-photo-upload-window';
 
 type Mode = 'login' | 'register' | 'help';
 
@@ -21,7 +22,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
   </div>;
 }
 
-export function MemberAccessView() {
+export function MemberAccessView({ uploadOpen = true, deadline = '' }: { uploadOpen?: boolean; deadline?: string }) {
   const router = useRouter();
   const toast = useToast();
   const [mode, setMode] = useState<Mode>('register');
@@ -38,6 +39,7 @@ export function MemberAccessView() {
   const [stage, setStage] = useState<Stage | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const registrationOpen = usePhotoUploadAllowed(uploadOpen, deadline);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.previewUrl); }, [photo]);
@@ -144,6 +146,18 @@ export function MemberAccessView() {
           <button type="button" className="invite-link" onClick={() => { setMode('register'); setError(''); }}>Belum punya akun? Daftar sekarang <span>›</span></button>
           <div className="access-help-card"><div className="help-card-icon">◉</div><div><b>Butuh bantuan?</b><p>Lupa password atau mengalami kendala saat masuk?</p><button type="button" onClick={() => { setMode('help'); setError(''); }}>Hubungi pengurus</button></div></div>
           <p className="access-admin-link">Panitia? <Link href="/status">Masuk sebagai admin <span>›</span></Link></p>
+        </> : !registrationOpen ? <>
+          <div className="access-heading">
+            <span className="access-eyebrow">PENDAFTARAN ANGGOTA</span>
+            <h1 id="access-title">Pendaftaran ditutup</h1>
+            <p>Tenggat upload telah tercapai atau pendaftaran sedang ditutup oleh panitia.</p>
+          </div>
+          <div className="signup-guidance" role="status">
+            <b><IconLock size={17} /> Pendaftaran dan upload foto terkunci</b>
+            <p>Jika Anda sudah memiliki akun, silakan masuk seperti biasa. Untuk meminta perpanjangan tenggat, hubungi pengurus Pusaka Jeumala.</p>
+          </div>
+          <button type="button" className="btn primary block access-submit" onClick={() => { setMode('login'); setError(''); }}>Masuk ke akun anggota</button>
+          <ContactAdmin compact />
         </> : <>
           <div className="access-heading">
             <span className="access-eyebrow">PENDAFTARAN ANGGOTA</span>

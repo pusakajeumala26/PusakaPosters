@@ -17,13 +17,13 @@ type Props = {
   members: MemberView[];
   stats: Stats;
   admin: boolean;
-  uploadOpen: boolean;
+  uploadAllowed: boolean;
   autoUpload: boolean;
 };
 
 type ModalState = { open: false } | { open: true; editing: EditingState | null };
 
-export function HomeView({ members, stats, admin, uploadOpen, autoUpload }: Props) {
+export function HomeView({ members, stats, admin, uploadAllowed, autoUpload }: Props) {
   const router = useRouter();
   const toast = useToast();
   const [q, setQ] = useState('');
@@ -196,7 +196,7 @@ export function HomeView({ members, stats, admin, uploadOpen, autoUpload }: Prop
           presence={modalPresence.phase}
           editing={modal.open ? modal.editing : lastEditing}
           admin={admin}
-          uploadOpen={uploadOpen}
+          uploadAllowed={uploadAllowed}
           onClose={() => setModal({ open: false })}
           onDone={done}
         />

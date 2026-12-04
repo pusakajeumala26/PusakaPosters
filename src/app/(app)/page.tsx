@@ -5,10 +5,13 @@ import { isAdmin } from '@/lib/auth';
 import { getMemberSession } from '@/lib/member-auth';
 import { getMemberProfile } from '@/lib/members';
 import { getAdminDashboardData } from '@/lib/admin-dashboard';
+import { getSettings } from '@/lib/settings';
+import { deadlineToInput } from '@/lib/photo-upload-window';
 
 export default async function HomePage() {
- const [admin,session]=await Promise.all([isAdmin(),getMemberSession()]);
+ const [admin,session,settings]=await Promise.all([isAdmin(),getMemberSession(),getSettings()]);
  if(admin) return <AdminDashboardView {...await getAdminDashboardData()} />;
- if(session){const member=await getMemberProfile(session.memberId);if(member)return <MemberProfileView member={member}/>;}
- return <MemberAccessView/>;
+ const deadline = deadlineToInput(settings.deadline);
+ if(session){const member=await getMemberProfile(session.memberId);if(member)return <MemberProfileView member={member} uploadOpen={settings.uploadOpen} deadline={deadline}/>;}
+ return <MemberAccessView uploadOpen={settings.uploadOpen} deadline={deadline}/>;
 }
