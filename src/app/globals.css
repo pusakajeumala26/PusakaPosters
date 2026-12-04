@@ -1623,7 +1623,9 @@ textarea.inp {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
-.deadline-time-fields select.inp {
+.deadline-time-fields .select-trigger {
+  height: 48px;
+  min-height: 48px;
   color: var(--ink);
 }
 
@@ -2291,7 +2293,9 @@ body { background:radial-gradient(ellipse at 72% -18%,rgba(33,135,214,.24),trans
 .access-error { display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border:1px solid rgba(248,113,113,.35);border-radius:13px;background:rgba(127,29,29,.18);color:#ffc0c0;font-size:13px;line-height:1.45; }
 .access-hint,.field-counter { color:#9eabc2;font-size:12px; }
 .gender-options { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
-.gender-option { min-height:46px;border:1px solid #3b4b68;border-radius:13px;color:var(--ink)!important;font:inherit;font-size:14px;cursor:pointer; }
+.gender-option { min-height:46px;display:flex;align-items:center;gap:8px;border:1px solid #3b4b68;border-radius:13px;color:var(--ink)!important;font:inherit;font-size:14px;cursor:pointer;padding:0 14px; }
+.gender-option:focus-within { outline:2px solid #5d9dff;outline-offset:2px; }
+.gender-option .sr:focus-visible { position:absolute;width:1px;height:1px;left:auto;bottom:auto;padding:0;clip:rect(0 0 0 0);background:transparent; }
 .gender-option.selected { border-color:#5d9dff!important;background:rgba(52,119,232,.16)!important; }
 .access-photo { width:100%;min-height:82px;display:flex;align-items:center;gap:13px;padding:10px 13px;border:1px dashed #4a5d7d;border-radius:15px;background:#101a2c;color:var(--ink);text-align:left;cursor:pointer; }
 .access-photo-preview { width:58px;height:58px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#202f49;color:#bfd7ff; }
@@ -2501,7 +2505,7 @@ body::before {
 .member-password-card form .field:first-child { grid-column:1/-1; }
 .member-password-card form .btn { align-self:end;justify-self:start; }
 .member-reset-card .field { margin-top:14px; }
-.member-reset-card select.inp { min-height:48px; }
+.member-reset-card .select-trigger { min-height:48px; }
 .member-temp-password { display:grid;gap:10px;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft); }
 .member-temp-password-row { display:flex;align-items:center;gap:10px; }
 .member-temp-password-row code { min-width:0;flex:1;overflow-wrap:anywhere;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:14px; }

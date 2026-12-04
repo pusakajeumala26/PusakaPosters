@@ -1,7 +1,7 @@
 // @ts-nocheck -- pure date/permission rules
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deadlineFromInput, deadlineTimeFromParts, deadlineTimeToInput, deadlineTimeToParts, deadlineToInput, isPhotoUploadAllowed, isUploadDeadlineExpired } from '../src/lib/photo-upload-window';
+import { deadlineFromInput, deadlineTimerDelayMs, deadlineTimeFromParts, deadlineTimeToInput, deadlineTimeToParts, deadlineToInput, isPhotoUploadAllowed, isUploadDeadlineExpired } from '../src/lib/photo-upload-window';
 
 test('date-only deadline stays open through the end of that day in WIB', () => {
   const deadline = deadlineFromInput('2026-12-04');
@@ -45,4 +45,11 @@ test('clearing the deadline leaves manual upload control in effect', () => {
   assert.equal(isPhotoUploadAllowed({ uploadOpen: true, deadline: null }), true);
   assert.equal(isPhotoUploadAllowed({ uploadOpen: false, deadline: null }), false);
   assert.equal(isUploadDeadlineExpired({ deadline: null }), false);
+});
+
+test('deadline timer delays are re-armed safely for far-future deadlines', () => {
+  assert.equal(deadlineTimerDelayMs(60 * 24 * 60 * 60 * 1000, 0), 2_147_000_000);
+  assert.equal(deadlineTimerDelayMs(10_000, 9_000), 1_001);
+  assert.equal(deadlineTimerDelayMs(10_000, 10_000), 1);
+  assert.equal(deadlineTimerDelayMs(10_000, 10_500), 1);
 });

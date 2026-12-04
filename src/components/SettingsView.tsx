@@ -8,6 +8,20 @@ import { DatePicker } from './DatePicker';
 import { useToast } from './ToastProvider';
 import { usePhotoUploadAllowed } from '@/lib/use-photo-upload-window';
 import { deadlineTimeFromParts, deadlineTimeToParts } from '@/lib/photo-upload-window';
+import { Select } from './Select';
+
+const DEADLINE_HOUR_OPTIONS = Array.from({ length: 12 }, (_, index) => {
+  const hour = String(index + 1).padStart(2, '0');
+  return { value: hour, label: hour };
+});
+const DEADLINE_MINUTE_OPTIONS = Array.from({ length: 60 }, (_, index) => {
+  const minute = String(index).padStart(2, '0');
+  return { value: minute, label: minute };
+});
+const DEADLINE_PERIOD_OPTIONS = [
+  { value: 'AM', label: 'AM' },
+  { value: 'PM', label: 'PM' },
+] as const;
 
 async function patch(url: string, body: unknown, method = 'PATCH') {
   const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -120,40 +134,36 @@ export function SettingsView({ settings, members }: { settings: SettingsData; me
           <div className="deadline-time-fields">
             <div className="field">
               <label className="lbl" htmlFor="s-dl-hour">Jam</label>
-              <select
+              <Select
                 id="s-dl-hour"
                 className="inp"
                 value={deadlineTimeParts.hour}
-                onChange={(e) => setDeadlineTime(deadlineTimeFromParts(e.target.value, deadlineTimeParts.minute, deadlineTimeParts.period))}
+                onChange={(value) => setDeadlineTime(deadlineTimeFromParts(value, deadlineTimeParts.minute, deadlineTimeParts.period))}
+                options={DEADLINE_HOUR_OPTIONS}
                 disabled={!deadline}
-              >
-                {Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0')).map((hour) => <option key={hour} value={hour}>{hour}</option>)}
-              </select>
+              />
             </div>
             <div className="field">
               <label className="lbl" htmlFor="s-dl-minute">Menit</label>
-              <select
+              <Select
                 id="s-dl-minute"
                 className="inp"
                 value={deadlineTimeParts.minute}
-                onChange={(e) => setDeadlineTime(deadlineTimeFromParts(deadlineTimeParts.hour, e.target.value, deadlineTimeParts.period))}
+                onChange={(value) => setDeadlineTime(deadlineTimeFromParts(deadlineTimeParts.hour, value, deadlineTimeParts.period))}
+                options={DEADLINE_MINUTE_OPTIONS}
                 disabled={!deadline}
-              >
-                {Array.from({ length: 60 }, (_, index) => String(index).padStart(2, '0')).map((minute) => <option key={minute} value={minute}>{minute}</option>)}
-              </select>
+              />
             </div>
             <div className="field">
               <label className="lbl" htmlFor="s-dl-period">AM/PM</label>
-              <select
+              <Select
                 id="s-dl-period"
                 className="inp"
                 value={deadlineTimeParts.period}
-                onChange={(e) => setDeadlineTime(deadlineTimeFromParts(deadlineTimeParts.hour, deadlineTimeParts.minute, e.target.value as 'AM' | 'PM'))}
+                onChange={(value) => setDeadlineTime(deadlineTimeFromParts(deadlineTimeParts.hour, deadlineTimeParts.minute, value as 'AM' | 'PM'))}
+                options={DEADLINE_PERIOD_OPTIONS}
                 disabled={!deadline}
-              >
-                <option value="AM">AM</option>
-                <option value="PM">PM</option>
-              </select>
+              />
             </div>
           </div>
           <span className="hint">Upload terkunci setelah menit yang dipilih berakhir.</span>

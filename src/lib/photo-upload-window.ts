@@ -25,6 +25,13 @@ export function deadlineFromInput(yyyyMmDd: string, hhMm = '23:59'): Date {
   return new Date(`${yyyyMmDd}T${hhMm}:59.999+07:00`);
 }
 
+const MAX_DEADLINE_TIMER_DELAY_MS = 2_147_000_000;
+
+/** Cap scheduled checks below browser timer overflow; the hook rechecks long deadlines in chunks. */
+export function deadlineTimerDelayMs(deadlineTimeMs: number, nowMs = Date.now()): number {
+  return Math.min(Math.max(deadlineTimeMs - nowMs + 1, 1), MAX_DEADLINE_TIMER_DELAY_MS);
+}
+
 export function isPhotoUploadAllowed(settings: PhotoUploadWindow, now = new Date()): boolean {
   return settings.uploadOpen && (!settings.deadline || effectiveDeadline(settings.deadline).getTime() >= now.getTime());
 }
