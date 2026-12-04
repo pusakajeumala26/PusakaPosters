@@ -12,7 +12,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/cutout-refinement.test.ts tests/feedback.test.ts tests/member-csv.test.ts tests/member-fields.test.ts tests/member-photo-update.test.ts tests/member-session-core.test.ts",
-    "lint": "next lint",
+    "lint": "eslint src",
     "postinstall": "prisma generate && node scripts/copy-mediapipe.mjs",
     "db:migrate": "prisma migrate deploy",
     "db:push": "prisma db push",
@@ -49,7 +49,7 @@
     "eslint-config-next": "^16.4.6",
     "prisma": "7.10.1",
     "tsx": "^4.20.6",
-    "typescript": "^7.0.2"
+    "typescript": "^6.0.2"
   },
   "overrides": {
     "postcss": "8.5.23",

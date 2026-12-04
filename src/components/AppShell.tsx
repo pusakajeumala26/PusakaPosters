@@ -53,7 +53,7 @@ const PAGE_META: Record<string, { title: string; sub?: string }> = {
   '/status': { title: 'Status Poster', sub: 'Pantau poster tiap anggota' },
   '/pengaturan': { title: 'Pengaturan', sub: 'Atur upload dan data leting' },
   '/super-admin/mcp': { title: 'MCP Server', sub: 'Koneksi portfolio untuk feedback' },
-  '/super-admin/security': { title: 'Security', sub: 'Password admin' },
+  '/super-admin/security': { title: 'Security', sub: 'Keamanan akun dan reset password anggota' },
 };
 
 const DESKTOP = '(min-width: 1024px)';

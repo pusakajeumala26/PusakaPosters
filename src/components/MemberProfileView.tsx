@@ -9,6 +9,7 @@ import { formatWhen } from '@/lib/format';
 import { usePresence } from '@/lib/use-presence';
 import { UploadModal, type EditingState } from './UploadModal';
 import { IconImage, IconLock } from './icons';
+import { MemberPasswordView } from './MemberPasswordView';
 
 export function MemberProfileView({ member, autoEdit = false }: { member: MemberView; autoEdit?: boolean }) {
   const router = useRouter();
@@ -53,6 +54,7 @@ export function MemberProfileView({ member, autoEdit = false }: { member: Member
       </div>
       <div className="profile-caption"><span>PROFIL PRIBADI</span><span>·</span><span>Diperbarui setiap kali kamu menyimpan perubahan</span></div>
     </section>
+    <MemberPasswordView />
     {presence.present && <UploadModal open={editing} presence={presence.phase} editing={editState} admin={false} uploadOpen={true} onClose={() => setEditing(false)} onDone={() => { setEditing(false); router.refresh(); }} />}
   </>;
 }

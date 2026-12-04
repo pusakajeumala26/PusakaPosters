@@ -57,9 +57,9 @@ export function HomeView({ members, stats, admin, uploadOpen, autoUpload }: Prop
   const today = stats.days[stats.days.length - 1]?.n ?? 0;
   const chartLabel = `Upload 7 hari terakhir: ${stats.days.map((d) => `${d.label} ${d.n}`).join(', ')}`;
 
-  function startEdit(member: MemberView, data: EditableMember, password?: string) {
+  function startEdit(member: MemberView, data: EditableMember) {
     setDetailId(null);
-    setModal({ open: true, editing: { member, data, password } });
+    setModal({ open: true, editing: { member, data } });
   }
 
   function done(message: string) {

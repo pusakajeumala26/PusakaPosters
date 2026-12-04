@@ -2368,10 +2368,26 @@ body::before {
 .session-expiry-dialog p { margin:0;color:var(--mute); }
 .session-expiry-countdown { color:var(--ink);font:700 42px/1.1 var(--font-mono, monospace);font-variant-numeric:tabular-nums;letter-spacing:.04em; }
 .session-expiry-error { width:100%;padding:10px 12px;border:1px solid #ef7777;border-radius:12px;background:rgba(220,38,38,.08);color:#b42318!important;text-align:left; }
+.member-password-card,.member-reset-card { max-width:900px;margin:18px auto 0; }
+.security-card h3 { display:flex;align-items:center;gap:9px; }
+.member-password-card form { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px; }
+.member-password-card form .field:first-child { grid-column:1/-1; }
+.member-password-card form .btn { align-self:end;justify-self:start; }
+.member-reset-card .field { margin-top:14px; }
+.member-reset-card select.inp { min-height:48px; }
+.member-temp-password { display:grid;gap:10px;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft); }
+.member-temp-password-row { display:flex;align-items:center;gap:10px; }
+.member-temp-password-row code { min-width:0;flex:1;overflow-wrap:anywhere;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:14px; }
+.member-temp-password p { margin:0;color:var(--mute);font-size:13px;line-height:1.55; }
+.member-temp-password .btn { justify-self:start; }
 .session-expiry-actions { width:100%;display:flex;gap:10px;margin-top:8px; }
 .session-expiry-actions .btn { flex:1; }
 
 @media (max-width:600px) {
+  .member-password-card form { grid-template-columns:1fr; }
+  .member-password-card form .field:first-child { grid-column:auto; }
+  .member-password-card form .btn { width:100%; }
+  .member-temp-password-row { align-items:stretch;flex-direction:column; }
   .session-expiry-overlay { align-items:flex-end;padding:0; }
   .session-expiry-dialog { width:100%;max-height:calc(100dvh - 24px);border-radius:24px 24px 0 0;padding:24px 18px max(24px,env(safe-area-inset-bottom)); }
 }
