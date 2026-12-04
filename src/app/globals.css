@@ -1612,6 +1612,20 @@ textarea.inp {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
 }
+.deadline-time-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+.deadline-time-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.deadline-time-fields select.inp {
+  color: var(--ink);
+}
 
 /* ---------- Toast ---------- */
 .toast {

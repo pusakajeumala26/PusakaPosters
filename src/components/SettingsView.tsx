@@ -7,6 +7,7 @@ import { downloadPhotosZip } from '@/lib/zip-client';
 import { DatePicker } from './DatePicker';
 import { useToast } from './ToastProvider';
 import { usePhotoUploadAllowed } from '@/lib/use-photo-upload-window';
+import { deadlineTimeFromParts, deadlineTimeToParts } from '@/lib/photo-upload-window';
 
 async function patch(url: string, body: unknown, method = 'PATCH') {
   const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -27,6 +28,7 @@ export function SettingsView({ settings, members }: { settings: SettingsData; me
   const [refreshing, startRefresh] = useTransition();
   const deadlineStillActive = usePhotoUploadAllowed(true, deadline, deadlineTime);
   const deadlineExpired = !!deadline && !deadlineStillActive;
+  const deadlineTimeParts = deadlineTimeToParts(deadlineTime);
 
   useEffect(() => {
     setLeting(settings.letingName);
@@ -111,12 +113,50 @@ export function SettingsView({ settings, members }: { settings: SettingsData; me
               Tenggat upload
             </label>
             <DatePicker id="s-dl" value={deadline} onChange={setDeadline} />
-            <div className="deadline-time-field">
-              <label className="lbl" htmlFor="s-dl-time">Waktu tenggat (WIB)</label>
-              <input id="s-dl-time" className="inp" type="time" value={deadlineTime} onChange={(e) => setDeadlineTime(e.target.value)} disabled={!deadline} />
-              <span className="hint">Upload terkunci setelah menit yang dipilih berakhir.</span>
+          </div>
+        </div>
+        <div className="deadline-time-field">
+          <span className="lbl">Waktu tenggat (WIB)</span>
+          <div className="deadline-time-fields">
+            <div className="field">
+              <label className="lbl" htmlFor="s-dl-hour">Jam</label>
+              <select
+                id="s-dl-hour"
+                className="inp"
+                value={deadlineTimeParts.hour}
+                onChange={(e) => setDeadlineTime(deadlineTimeFromParts(e.target.value, deadlineTimeParts.minute, deadlineTimeParts.period))}
+                disabled={!deadline}
+              >
+                {Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0')).map((hour) => <option key={hour} value={hour}>{hour}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label className="lbl" htmlFor="s-dl-minute">Menit</label>
+              <select
+                id="s-dl-minute"
+                className="inp"
+                value={deadlineTimeParts.minute}
+                onChange={(e) => setDeadlineTime(deadlineTimeFromParts(deadlineTimeParts.hour, e.target.value, deadlineTimeParts.period))}
+                disabled={!deadline}
+              >
+                {Array.from({ length: 60 }, (_, index) => String(index).padStart(2, '0')).map((minute) => <option key={minute} value={minute}>{minute}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label className="lbl" htmlFor="s-dl-period">AM/PM</label>
+              <select
+                id="s-dl-period"
+                className="inp"
+                value={deadlineTimeParts.period}
+                onChange={(e) => setDeadlineTime(deadlineTimeFromParts(deadlineTimeParts.hour, deadlineTimeParts.minute, e.target.value as 'AM' | 'PM'))}
+                disabled={!deadline}
+              >
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+              </select>
             </div>
           </div>
+          <span className="hint">Upload terkunci setelah menit yang dipilih berakhir.</span>
         </div>
         <button type="submit" className="btn primary" disabled={!!busy}>
           {busy === 'general' ? 'Menyimpan…' : 'Simpan'}

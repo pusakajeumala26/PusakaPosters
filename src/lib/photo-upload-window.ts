@@ -42,3 +42,22 @@ export function deadlineTimeToInput(deadline: Date | null): string {
   const parts = dateParts(deadline);
   return parts.time === '00:00' && effectiveDeadline(deadline).getTime() !== deadline.getTime() ? '23:59' : parts.time;
 }
+
+export type DeadlineTimePeriod = 'AM' | 'PM';
+
+export function deadlineTimeToParts(value: string): { hour: string; minute: string; period: DeadlineTimePeriod } {
+  const [rawHour = '23', minute = '59'] = value.split(':');
+  const hour24 = Number(rawHour);
+  const hour12 = hour24 % 12 || 12;
+  return {
+    hour: String(hour12).padStart(2, '0'),
+    minute,
+    period: hour24 >= 12 ? 'PM' : 'AM',
+  };
+}
+
+export function deadlineTimeFromParts(hour: string, minute: string, period: DeadlineTimePeriod): string {
+  const hour12 = Number(hour) % 12;
+  const hour24 = period === 'PM' ? hour12 + 12 : hour12;
+  return `${String(hour24).padStart(2, '0')}:${minute}`;
+}
