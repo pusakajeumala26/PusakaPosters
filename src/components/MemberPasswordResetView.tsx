@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useDialog } from '@/lib/use-dialog';
+import { usePresence } from '@/lib/use-presence';
+import { IconAlert, IconClose } from './icons';
 import { useToast } from './ToastProvider';
 
 type ResetMember = { id: string; name: string; countryCode: string; phone: string };
@@ -13,6 +16,9 @@ export function MemberPasswordResetView() {
   const [temporaryPassword, setTemporaryPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [confirming, setConfirming] = useState(false);
+  const confirmPresence = usePresence(confirming, 340);
+  const confirmRef = useDialog<HTMLElement>(() => setConfirming(false), confirming && confirmPresence.present);
 
   useEffect(() => {
     let active = true;
@@ -33,9 +39,14 @@ export function MemberPasswordResetView() {
   }, [members, query]);
   const selected = members.find((member) => member.id === memberId);
 
-  async function resetPassword() {
+  function resetPassword() {
     if (busy || !selected) return;
-    if (!window.confirm(`Reset password ${selected.name}? Sesi aktif anggota ini akan langsung dikeluarkan.`)) return;
+    setConfirming(true);
+  }
+
+  async function confirmResetPassword() {
+    if (busy || !selected) return;
+    setConfirming(false);
     setBusy(true);
     setTemporaryPassword('');
     try {
@@ -91,6 +102,26 @@ export function MemberPasswordResetView() {
           </div>
           <p>Kirim melalui kanal privat yang sudah diverifikasi. Minta anggota masuk lalu segera mengganti password dari bagian Keamanan akun di Profil.</p>
           <button type="button" className="btn" onClick={() => setTemporaryPassword('')}>Sembunyikan password</button>
+        </div>
+      )}
+      {confirmPresence.present && selected && (
+        <div className="ov member-reset-confirm-overlay" data-state={confirmPresence.phase} aria-hidden={!confirming} inert={!confirming}>
+          <button type="button" className="scrim" aria-label="Batalkan reset password" tabIndex={-1} onClick={() => setConfirming(false)} />
+          <section ref={confirmRef} className="dlg member-reset-confirm" role="alertdialog" aria-modal="true" aria-labelledby="member-reset-confirm-title" aria-describedby="member-reset-confirm-copy" tabIndex={-1}>
+            <div className="member-reset-confirm-icon"><IconAlert size={22} /></div>
+            <div className="dlg-h">
+              <div>
+                <h2 id="member-reset-confirm-title">Reset password anggota?</h2>
+                <p id="member-reset-confirm-copy">Password sementara baru akan dibuat untuk <b>{selected.name}</b>. Semua sesi aktif anggota ini akan langsung berakhir.</p>
+              </div>
+              <button type="button" className="icon-btn" aria-label="Tutup dialog" onClick={() => setConfirming(false)}><IconClose size={18} /></button>
+            </div>
+            <div className="member-reset-confirm-note">Password sementara hanya ditampilkan sekali. Sampaikan kepada anggota melalui kanal privat.</div>
+            <div className="dlg-f">
+              <button type="button" className="btn ghost" onClick={() => setConfirming(false)} data-autofocus>Batal</button>
+              <button type="button" className="btn member-reset-confirm-submit" onClick={() => void confirmResetPassword()}>Ya, reset password</button>
+            </div>
+          </section>
         </div>
       )}
     </section>
