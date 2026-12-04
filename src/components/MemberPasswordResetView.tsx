@@ -5,6 +5,7 @@ import { useDialog } from '@/lib/use-dialog';
 import { usePresence } from '@/lib/use-presence';
 import { IconAlert, IconClose } from './icons';
 import { useToast } from './ToastProvider';
+import { Select } from './Select';
 
 type ResetMember = { id: string; name: string; countryCode: string; phone: string };
 
@@ -85,10 +86,18 @@ export function MemberPasswordResetView() {
       </div>
       <div className="field">
         <label className="lbl" htmlFor="reset-member-select">Anggota</label>
-        <select id="reset-member-select" className="inp" value={memberId} disabled={loading || visibleMembers.length === 0} onChange={(event) => { setMemberId(event.target.value); setTemporaryPassword(''); }}>
-          <option value="">{loading ? 'Memuat anggota…' : visibleMembers.length ? 'Pilih anggota' : 'Anggota tidak ditemukan'}</option>
-          {visibleMembers.map((member) => <option key={member.id} value={member.id}>{member.name} · +{member.countryCode} {member.phone}</option>)}
-        </select>
+        <Select
+          id="reset-member-select"
+          className="inp"
+          value={memberId}
+          required
+          disabled={loading || visibleMembers.length === 0}
+          onChange={(value) => { setMemberId(value); setTemporaryPassword(''); }}
+          options={[
+            { value: '', label: loading ? 'Memuat anggota…' : visibleMembers.length ? 'Pilih anggota' : 'Anggota tidak ditemukan' },
+            ...visibleMembers.map((member) => ({ value: member.id, label: member.name + ' · +' + member.countryCode + ' ' + member.phone })),
+          ]}
+        />
       </div>
       <button type="button" className="btn primary" onClick={resetPassword} disabled={busy || !selected}>
         {busy ? 'Membuat password…' : 'Buat password sementara'}

@@ -131,14 +131,14 @@ export function MemberAccessView({ uploadOpen = true, deadline = '', deadlineTim
             <div className="field">
               <label className="lbl" htmlFor="member-phone">Nomor telepon</label>
               <div className="row">
-                <div className="rel cc"><Select id="member-country" value={countryCode} onChange={setCountryCode} searchable searchLabel="Cari kode negara" options={COUNTRY_OPTIONS.map((item) => ({ value: item.code, label: item.label, searchText: item.code }))} /></div>
-                <input id="member-phone" className="inp grow num" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="81234567890" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <div className="rel cc"><Select id="member-country" value={countryCode} onChange={setCountryCode} required searchable searchLabel="Cari kode negara" options={COUNTRY_OPTIONS.map((item) => ({ value: item.code, label: item.label, searchText: item.code }))} /></div>
+                <input id="member-phone" className="inp grow num" type="tel" inputMode="tel" autoComplete="tel-national" required placeholder="81234567890" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
               <span className="access-hint">Pilih kode negara, lalu masukkan nomor yang terdaftar tanpa kode negara. Contoh: 81234567890.</span>
             </div>
             <div className="field">
               <label className="lbl" htmlFor="member-password">Password</label>
-              <div className="password-wrap"><input id="member-password" className="inp" type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} title={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} aria-pressed={showPassword}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{showPassword ? <><path d="M3 3l18 18"/><path d="M10.58 10.59a2 2 0 0 0 2.83 2.83"/><path d="M9.88 5.09A10.7 10.7 0 0 1 12 4.9c5.5 0 9 7.1 9 7.1a15.8 15.8 0 0 1-2.28 3.1M6.6 6.6C4.25 8.05 3 12 3 12s3.5 7.1 9 7.1a9.8 9.8 0 0 0 4-.84"/></> : <><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></>}</svg></button></div>
+              <div className="password-wrap"><input id="member-password" className="inp" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} title={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} aria-pressed={showPassword}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{showPassword ? <><path d="M3 3l18 18"/><path d="M10.58 10.59a2 2 0 0 0 2.83 2.83"/><path d="M9.88 5.09A10.7 10.7 0 0 1 12 4.9c5.5 0 9 7.1 9 7.1a15.8 15.8 0 0 1-2.28 3.1M6.6 6.6C4.25 8.05 3 12 3 12s3.5 7.1 9 7.1a9.8 9.8 0 0 0 4-.84"/></> : <><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></>}</svg></button></div>
             </div>
             {error && <div className="access-error" role="alert"><IconAlert size={17} />{error}</div>}
             <button className="btn primary block access-submit" type="submit" disabled={busy}>{busy ? 'Memproses…' : 'Masuk ke profil'}</button>
@@ -173,19 +173,19 @@ export function MemberAccessView({ uploadOpen = true, deadline = '', deadlineTim
           <form className="access-form register-form" onSubmit={submit} noValidate>
             <div className="field">
               <label className="lbl" htmlFor="member-name">Nama lengkap <i>*</i></label>
-              <input id="member-name" className="inp" autoComplete="name" maxLength={80} placeholder="Nama sesuai untuk poster" value={name} onChange={(e) => setName(e.target.value)} />
+              <input id="member-name" className="inp" autoComplete="name" required maxLength={80} placeholder="Nama sesuai untuk poster" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div className="field">
               <label className="lbl" htmlFor="member-phone-register">Nomor telepon WhatsApp <i>*</i></label>
               <div className="row">
-                <div className="rel cc"><Select id="member-country" value={countryCode} onChange={setCountryCode} searchable searchLabel="Cari kode negara" options={COUNTRY_OPTIONS.map((item) => ({ value: item.code, label: item.label, searchText: item.code }))} /></div>
-                <input id="member-phone-register" className="inp grow num" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="81234567890" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <div className="rel cc"><Select id="member-country" value={countryCode} onChange={setCountryCode} required searchable searchLabel="Cari kode negara" options={COUNTRY_OPTIONS.map((item) => ({ value: item.code, label: item.label, searchText: item.code }))} /></div>
+                <input id="member-phone-register" className="inp grow num" type="tel" inputMode="tel" autoComplete="tel-national" required placeholder="81234567890" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
               <span className="access-hint">Pilih kode negara, lalu masukkan nomor tanpa kode negara. Kami menggunakannya untuk login dan membantu pengurus menghubungi Anda.</span>
             </div>
             <fieldset className="gender-field"><legend className="lbl">Jenis kelamin <i>*</i></legend><div className="gender-options">
-              <button type="button" className={gender === 'L' ? 'gender-option selected' : 'gender-option'} aria-pressed={gender === 'L'} onClick={() => setGender('L')}>{gender === 'L' ? '⦿' : '◯'} Laki-laki</button>
-              <button type="button" className={gender === 'P' ? 'gender-option selected' : 'gender-option'} aria-pressed={gender === 'P'} onClick={() => setGender('P')}>{gender === 'P' ? '⦿' : '◯'} Perempuan</button>
+              <label className={gender === 'L' ? 'gender-option selected' : 'gender-option'}><input className="sr" type="radio" name="gender" value="L" required checked={gender === 'L'} onChange={() => setGender('L')} />{gender === 'L' ? '⦿' : '◯'} Laki-laki</label>
+              <label className={gender === 'P' ? 'gender-option selected' : 'gender-option'}><input className="sr" type="radio" name="gender" value="P" required checked={gender === 'P'} onChange={() => setGender('P')} />{gender === 'P' ? '⦿' : '◯'} Perempuan</label>
             </div></fieldset>
             <div className="field">
               <label className="lbl" htmlFor="member-university">Universitas <i>*</i></label>
@@ -202,12 +202,12 @@ export function MemberAccessView({ uploadOpen = true, deadline = '', deadlineTim
             </div>
             <div className="field">
               <label className="lbl" htmlFor="member-password">Password <i>*</i></label>
-              <div className="password-wrap"><input id="member-password" className="inp" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} title={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} aria-pressed={showPassword}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{showPassword ? <><path d="M3 3l18 18"/><path d="M10.58 10.59a2 2 0 0 0 2.83 2.83"/><path d="M9.88 5.09A10.7 10.7 0 0 1 12 4.9c5.5 0 9 7.1 9 7.1s-.75 1.5-2.1 3.1M6.6 6.6C4.25 8.05 3 12 3 12s3.5 7.1 9 7.1a9.8 9.8 0 0 0 4-.84"/></> : <><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></>}</svg></button></div>
+              <div className="password-wrap"><input id="member-password" className="inp" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} title={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} aria-pressed={showPassword}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{showPassword ? <><path d="M3 3l18 18"/><path d="M10.58 10.59a2 2 0 0 0 2.83 2.83"/><path d="M9.88 5.09A10.7 10.7 0 0 1 12 4.9c5.5 0 9 7.1 9 7.1s-.75 1.5-2.1 3.1M6.6 6.6C4.25 8.05 3 12 3 12s3.5 7.1 9 7.1a9.8 9.8 0 0 0 4-.84"/></> : <><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></>}</svg></button></div>
               <span className="access-hint">Minimal 8 karakter. Simpan password ini untuk login berikutnya.</span>
             </div>
             <div className="field">
               <span className="lbl">Foto profil <i>*</i></span>
-              <input ref={inputRef} className="sr" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; void choosePhoto(file); }} />
+              <input ref={inputRef} className="sr" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Foto profil" aria-required="true" required onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; void choosePhoto(file); }} />
               <button type="button" className={photo ? 'access-photo has-photo' : 'access-photo'} onClick={() => inputRef.current?.click()} disabled={stage !== null}>
                 <span className="access-photo-preview">{photo ? <img src={photo.previewUrl} alt="Pratinjau foto profil" /> : stage ? <span className="spin" /> : <IconImage size={22} />}</span>
                 <span><b>{stage ? STAGE_LABEL[stage] : photo ? 'Foto siap digunakan' : 'Pilih foto profil'}</b><small>{photo?.cutoutError ?? 'Pilih foto diri yang benar dan Anda berhak gunakan · JPG, PNG, atau WebP · maks. 5 MB'}</small></span>

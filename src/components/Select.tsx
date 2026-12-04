@@ -14,6 +14,7 @@ type Props = {
   searchable?: boolean;
   searchLabel?: string;
   disabled?: boolean;
+  required?: boolean;
   invalid?: boolean;
   describedBy?: string;
   className?: string;
@@ -21,7 +22,7 @@ type Props = {
 };
 
 export function Select({
-  id, value, options, onChange, searchable = false, searchLabel = 'Cari pilihan', disabled = false,
+  id, value, options, onChange, searchable = false, searchLabel = 'Cari pilihan', disabled = false, required = false,
   invalid = false, describedBy, className = '', dataField,
 }: Props) {
   const uid = useId().replace(/:/g, '');
@@ -132,7 +133,7 @@ export function Select({
     <button ref={buttonRef} id={id} type="button" className={`select-trigger ${className}`} role="combobox"
       data-field={dataField}
       aria-haspopup="listbox" aria-controls={`${uid}-listbox`} aria-expanded={open} aria-activedescendant={open && activeOption ? `${uid}-option-${activeOption.value}` : undefined}
-      aria-describedby={describedBy} aria-invalid={invalid} disabled={disabled} onClick={() => setOpen((v) => !v)} onKeyDown={onKeyDown}>
+      aria-describedby={describedBy} aria-required={required || undefined} aria-invalid={invalid} disabled={disabled} onClick={() => setOpen((v) => !v)} onKeyDown={onKeyDown}>
       <span className="select-label">{options.find((o) => o.value === value)?.label ?? 'Pilih'}</span>
       <span aria-hidden="true" className="select-chevron"><IconChevronDown size={16} /></span>
     </button>{panel}
