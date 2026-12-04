@@ -1,112 +1,77 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-lockup-dark.webp">
-    <img src="public/brand/logo-lockup-light.webp" alt="PusakaPosters" width="340">
-  </picture>
-</p>
+# PusakaPosters
 
-<p align="center">
-  PWA mobile-first untuk mengelola profil dan foto anggota leting <b>Pusaka Jeumala</b><br>
-  sebagai bahan poster branding media sosial.
-</p>
+PusakaPosters adalah PWA mobile-first untuk anggota Pusaka Jeumala mengelola profil dan foto pribadi, serta untuk panitia mengelola direktori foto dan progres poster. Aplikasi menggunakan Next.js App Router, Prisma 7, PostgreSQL Neon, Supabase Storage privat, dan Vercel.
 
-<p align="center">
-  Next.js 16 &middot; Prisma ORM 7 + NeonDB &middot; Supabase Storage &middot; TensorFlow.js
-</p>
+## Status produk saat ini
 
----
+- Aplikasi adalah platform multi-user dengan akun anggota berbasis nomor telepon unik dan password bcrypt. Kode undangan tidak digunakan.
+- Anggota dapat melihat dan mengubah profil miliknya sendiri. Galeri seluruh anggota, status poster, ekspor, dan dashboard statistik hanya tersedia bagi admin.
+- Super admin mengelola koneksi MCP portfolio dan password admin. Peran super admin berbeda dari admin.
+- Pendaftaran anggota menerima nama, nomor telepon, gender, universitas, prodi, password, dan foto. Universitas dan prodi wajib untuk pendaftar baru; data lama boleh tetap kosong.
+- Anggota baru mendapat batas 20 pendaftaran per alamat IP per jam. Penghitung berlaku setelah field dasar/password dan keberadaan foto wajib lolos validasi awal, sebelum decode/pemrosesan gambar.
+- Sesi anggota, admin, dan super admin aktif 30 menit. Pengingat muncul 5 menit sebelum kedaluwarsa dengan pilihan memperpanjang sesi atau logout.
+- Tema dapat mengikuti sistem perangkat atau dipilih terang/gelap. Tema gelap memakai latar hitam dan aksen gradasi biru animasi.
 
-## Alur upload foto
+## Dokumentasi
 
-1. Anggota memakai kode undangan sekali pakai dari panitia, lalu membuat akun dengan nomor telepon dan password.
-2. Saat pendaftaran, anggota mengisi profil dan memilih foto. Akun anggota lama tetap memakai nomor dan password yang dibuat saat upload sebelumnya.
-3. **Di browser**: model segmentasi (`@tensorflow-models/body-segmentation`, Selfie Segmentation) menghapus background.
-4. Foto asli dan hasil cutout dinormalisasi ke WebP dan PNG alpha.
-5. Dikirim ke server; server memvalidasi ulang (sharp), lalu menyimpan ke Supabase Storage dengan struktur:
+- [Arsitektur dan alur data](docs/architecture.md)
+- [Peta halaman dan alur pengguna](docs/product-and-pages.md)
+- [Sistem desain dan PWA](docs/design-system.md)
+- [Keamanan dan privasi](SECURITY.md)
+- [Feedback dan koneksi MCP portfolio](docs/feedback.md)
+- [Setup, deployment, dan pemeliharaan](docs/operations.md)
+- [Panduan kontribusi dan alur PR](AGENTS.md)
 
-```
-member-photos/
-  <nama-anggota>-<8 huruf id>/
-    original.webp
-    cutout.png
-```
+## Teknologi
 
-6. Path file + data anggota disimpan di Postgres (NeonDB) lewat Prisma.
+- Next.js 16 App Router, React 19, TypeScript
+- Prisma ORM 7 dengan adapter PostgreSQL
+- Neon PostgreSQL untuk data aplikasi
+- Supabase Storage privat untuk foto
+- Sharp untuk validasi dan normalisasi gambar di server
+- TensorFlow.js Body Segmentation dengan MediaPipe Selfie Segmentation di browser
+- Vercel untuk hosting dan cron feedback harian
 
-Jika penghapusan background gagal (mis. tidak ada orang terdeteksi), foto asli tetap terkirim dan pengguna diberi pesan. Anggota hanya dapat melihat dan mengubah profilnya sendiri; direktori dan foto seluruh anggota hanya dapat dibuka admin.
+## Menjalankan secara lokal
 
-Panitia membuat kode di **Pengaturan → Undangan anggota**. Kode acak 128-bit berlaku tujuh hari dan hanya dapat digunakan sekali; database hanya menyimpan hash kode. Pendaftaran ditutup bersama sakelar **Terima upload baru**.
+Persyaratan: Node.js `>=20.19.0` (Node 22 disarankan), npm, database PostgreSQL/Neon, dan project Supabase Storage. Variabel lingkungan dijelaskan dalam [.env.example](.env.example); jangan commit nilai rahasia.
 
-## Setup
-
-Gunakan Node.js 20.19.0 atau lebih baru (disarankan Node 22), sesuai persyaratan Prisma 7.
-
-1. **Neon**: buat project, salin connection string *pooled* ke `DATABASE_URL` dan yang *direct* ke `DIRECT_URL`.
-2. **Supabase**: buat project, salin `Project URL` ke `SUPABASE_URL` dan `service_role key` ke `SUPABASE_SERVICE_ROLE_KEY` (rahasia, hanya server). Bucket `member-photos` (private) dibuat otomatis saat upload pertama.
-3. Salin `.env.example` menjadi `.env`, lalu isi. Buat `SESSION_SECRET` dengan `openssl rand -base64 48`, dan isi `ADMIN_PASSWORD` (password admin awal; bisa diganti di Pengaturan).
-4. Jalankan:
+Salin `.env.example` menjadi `.env` dan isi environment yang dibutuhkan sebelum `npm ci`, karena hook `postinstall` menjalankan Prisma CLI.
 
 ```bash
-npm install            # juga menjalankan prisma generate + menyalin model MediaPipe ke public/
+npm ci
 npx prisma migrate deploy
 npm run dev
 ```
 
-Migrasi `0003_member_accounts` menambahkan sesi anggota dan kode undangan tanpa menghapus data anggota lama. Akun lama menggunakan nomor telepon dan password yang ditetapkan saat upload. Jika password lupa, anggota perlu menghubungi admin.
+Perintah validasi yang tersedia:
 
-## Variabel lingkungan
+```bash
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
 
-| Variabel | Wajib | Keterangan |
-| --- | --- | --- |
-| `DATABASE_URL` | Ya | URL NeonDB pooled untuk runtime. |
-| `DIRECT_URL` | Ya | URL NeonDB langsung untuk Prisma migrate. |
-| `SUPABASE_URL` | Ya | URL project Supabase Storage. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Ya | Kunci rahasia server untuk bucket privat. |
-| `SUPABASE_BUCKET` | Ya | Nama bucket foto anggota, biasanya `member-photos`. |
-| `ADMIN_PASSWORD` | Setup awal | Password admin awal sebelum diganti dari Pengaturan. |
-| `SESSION_SECRET` | Ya | Kunci penanda tangan cookie admin. |
-| `SUPER_ADMIN_PASSWORD` | Wajib | Password menu Super Admin (MCP Server, Security); berbeda dari password admin. |
-| `CRON_SECRET` | Opsional | Rahasia untuk Vercel Cron `/api/cron/feedback`. URL dan API key MCP portfolio diatur super admin lewat Super Admin > MCP Server (terenkripsi di database), bukan lewat env. |
-| `NEXT_PUBLIC_SEGMENTER_RUNTIME` | Opsional | Pilih runtime segmentasi `mediapipe` (default) atau `tfjs`. |
-| `NEXT_PUBLIC_SEGMENTER_MODEL_URL` | Opsional | URL model khusus runtime TF.js. |
+`npm run build` menjalankan `prisma generate` sebelum build Next.js. Migrasi produksi dijalankan dengan `npx prisma migrate deploy` atau `npm run db:migrate` setelah memastikan `DIRECT_URL` menunjuk ke database target yang benar.
 
-URL dan API key MCP portfolio diatur super admin lewat menu Super Admin > MCP Server (disimpan terenkripsi di database), bukan lewat env. Detail alur, antrean, dan rotasi key ada di [docs/feedback.md](docs/feedback.md).
+## Lingkungan dan layanan
 
-## Deploy (Vercel)
-
-- Import repo, isi semua env dari `.env.example`, deploy. `npm run build` sudah menjalankan `prisma generate`.
-- Jalankan `npx prisma migrate deploy` sekali terhadap database produksi.
-- Vercel membatasi body request 4,5 MB. Klien otomatis memperkecil foto agar total (asli + cutout) di bawah 4,2 MB.
-
-## Keamanan
-
-- Bucket private; service-role key tidak pernah ke browser. Foto disajikan hanya setelah pemeriksaan sesi pemilik atau admin, melalui signed URL singkat atau endpoint thumbnail `no-store`.
-- Direktori, galeri, status, ekspor, dan pengaturan hanya untuk admin. Sesi anggota memakai token acak opaque di cookie httpOnly 30 hari; database hanya menyimpan hash token. Logout dan pergantian password mencabut sesi.
-- Login anggota memakai kode negara, nomor HP, dan password bcrypt. Pendaftaran memerlukan kode undangan satu kali. Pembatasan login dan pendaftaran disimpan di Neon agar berlaku lintas instance; pembatas feedback publik masih in-memory dan best-effort di serverless.
-- Ada cek same-origin (CSRF), validasi server, dan ekspor CSV dilindungi dari formula injection.
-
-## PWA
-
-`manifest.ts`, `public/sw.js` (halaman offline, cache aset statis & model; tidak pernah men-cache `/api` atau foto), tombol Install hanya di Pengaturan.
-Service worker aktif hanya pada build production (`npm run build && npm start`).
-
-Saat merilis perubahan privasi, deploy migrasi `0003_member_accounts` sebelum aplikasi menerima trafik baru. Thumbnail kini memakai URL `/api/private/...` dengan `no-store`; route lama `/api/members/:id/thumb` dipensiunkan. Aplikasi juga memastikan bucket Supabase `member-photos` berstatus private saat foto dibaca/ditandatangani. Purge cache CDN Vercel untuk route thumbnail lama sebelum mengumumkan rilis, karena versi sebelumnya mengirim header cache publik satu tahun. Signed URL foto lama berhenti berlaku setelah masa kedaluwarsanya.
-
-## Maintenance
-
-Nama anggota baru otomatis disimpan dalam Title Case. Untuk merapikan data yang sudah ada, jalankan `node scripts/normalize-names.mjs --dry-run` untuk melihat perubahan terlebih dahulu, lalu `node scripts/normalize-names.mjs` untuk memperbarui nama di database. Script hanya mengubah kolom nama; folder foto tidak berubah.
-
-## Catatan penting
-
-Prisma 7 memakai adapter PostgreSQL @prisma/adapter-pg. DATABASE_URL dipakai adapter saat runtime, sedangkan DIRECT_URL dibaca oleh prisma.config.ts untuk migrasi. Client dihasilkan ke src/generated/prisma saat install/build dan tidak perlu dikomit.
-
-- `npm run typecheck` dan `npm run build` bersih.
-- Hasil hapus background pada beberapa foto di browser nyata (mask MediaPipe -> alpha).
-- Alias `@mediapipe/selfie_segmentation` (lihat `next.config.mjs`) dan file di `public/mediapipe/` ada setelah install.
-- Migrasi `0001_init` ditulis manual; bila `prisma migrate deploy` mengeluh, jalankan `npx prisma migrate dev --name init` di database kosong.
-- Unduh ZIP di Galeri mengambil signed URL Supabase dari browser; bila diblokir CORS, atur CORS di Supabase atau ganti ke endpoint ZIP server.
-- Runtime `mediapipe` (default) menjalankan inferensi lewat WASM MediaPipe melalui API TensorFlow.js models. Untuk runtime TF.js murni set `NEXT_PUBLIC_SEGMENTER_RUNTIME=tfjs` (dan `NEXT_PUBLIC_SEGMENTER_MODEL_URL` bila model di-host sendiri).
+- `DATABASE_URL`: koneksi PostgreSQL untuk runtime (gunakan pooled URL Neon bila sesuai deployment).
+- `DIRECT_URL`: koneksi langsung untuk Prisma migrate.
+- Koneksi PostgreSQL dipaksa memakai `sslmode=verify-full` oleh helper aplikasi.
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`: konfigurasi server untuk bucket privat.
+- `SUPABASE_BUCKET`: nama bucket; default `member-photos`.
+- `SESSION_SECRET`: rahasia cookie admin dan enkripsi key MCP tersimpan.
+- `ADMIN_PASSWORD`: password admin awal bila belum disimpan sebagai hash di tabel `Setting`.
+- `SUPER_ADMIN_PASSWORD`: password super admin, berbeda dari password admin.
+- `CRON_SECRET`: opsional, mengunci akses cron feedback dengan bearer token; tanpa ini route cron membutuhkan sesi admin.
+- `NEXT_PUBLIC_SEGMENTER_RUNTIME` dan `NEXT_PUBLIC_SEGMENTER_MODEL_URL`: opsi runtime/model segmentasi, lihat [operasional](docs/operations.md).
 
 ## Lisensi
 
 Hak cipta (c) 2026 Pusaka Jeumala. All Rights Reserved. Lihat [LICENSE](LICENSE).
+
+## Catatan status deployment
+
+Dokumentasi ini menjelaskan perilaku kode pada branch `main`. Status deploy Vercel, nilai environment produksi, serta status migrasi database produksi adalah kondisi runtime yang dapat berubah dan perlu diperiksa di dashboard masing-masing; keberhasilan build lokal tidak membuktikan migrasi produksi sudah diterapkan.
