@@ -2155,6 +2155,11 @@ body { background:radial-gradient(ellipse at 72% -18%,rgba(33,135,214,.24),trans
 .invite-link { width:100%;min-height:44px;border:0;border-radius:12px;background:transparent;color:#b9d3ff;font:inherit;font-size:14px;font-weight:650;cursor:pointer; }
 .invite-link:hover { background:rgba(91,151,255,.09);color:#fff; }
 .invite-link span { margin-left:5px;font-size:20px;vertical-align:-1px; }
+.signup-login-link { margin:0 0 14px;padding:8px 12px;border:1px solid rgba(145,189,255,.2);background:rgba(91,151,255,.07);text-align:center; }
+.signup-guidance { display:grid;gap:7px;margin:0 0 20px;padding:15px 17px;border:1px solid #2a3c5a;border-radius:16px;background:linear-gradient(145deg,#142139,#101a2c);color:#e7eefb;font-size:13px;line-height:1.55; }
+.signup-guidance b { font-size:14px; }
+.signup-guidance p { margin:0;color:#aebbd1; }
+.signup-guidance .signup-privacy { padding-top:8px;border-top:1px solid rgba(148,177,222,.16);color:#c8d7ec; }
 .access-help-card { display:flex;align-items:flex-start;gap:13px;padding:16px;border:1px solid #2a3c5a;border-radius:17px;background:linear-gradient(145deg,#142139,#101a2c)!important; }
 .help-card-icon { flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#20385b;color:#a9ceff;font-size:20px; }
 .access-help-card b { display:block;font-size:15px; }
@@ -2319,6 +2324,10 @@ body::before {
 :root[data-theme="light"] .access-help-card p,:root[data-theme="light"] .help-note p,:root[data-theme="light"] .member-brand small,
 :root[data-theme="light"] .profile-brand small,:root[data-theme="light"] .help-fallback { color:#5f6b7d!important; }
 :root[data-theme="light"] .access-help-card b,:root[data-theme="light"] .help-panel .access-lead { color:#111827; }
+:root[data-theme="light"] .signup-guidance { color:#1b2b43;border-color:#d8e0eb;background:linear-gradient(145deg,#f5f8fd,#edf3fa); }
+:root[data-theme="light"] .signup-guidance p { color:#53647b; }
+:root[data-theme="light"] .signup-guidance .signup-privacy { border-color:#d8e0eb;color:#33445d; }
+:root[data-theme="light"] .signup-login-link { color:#1e5fc5;border-color:#d3e0f2;background:#edf4ff; }
 :root[data-theme="light"] .access-admin-link,:root[data-theme="light"] .access-footer { color:#66758c; }
 :root[data-theme="light"] .access-admin-link a,:root[data-theme="light"] .invite-link { color:#1e5fc5; }
 :root[data-theme="light"] .member-bottom-nav { background:rgba(255,255,255,.94)!important;border-color:#dce3ed!important;box-shadow:0 -8px 30px rgba(31,53,82,.08); }

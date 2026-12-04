@@ -24,7 +24,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
 export function MemberAccessView() {
   const router = useRouter();
   const toast = useToast();
-  const [mode, setMode] = useState<Mode>('login');
+  const [mode, setMode] = useState<Mode>('register');
   const [countryCode, setCountryCode] = useState('+62');
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
@@ -101,7 +101,7 @@ export function MemberAccessView() {
   }
 
   const header = <header className="member-access-header">
-    {mode !== 'login' && <button type="button" className="member-back" onClick={() => { setMode('login'); setError(''); }} aria-label="Kembali ke login"><IconChevronLeft size={20} /></button>}
+    {mode === 'help' && <button type="button" className="member-back" onClick={() => { setMode('login'); setError(''); }} aria-label="Kembali ke login"><IconChevronLeft size={20} /></button>}
     <Brand />
   </header>;
 
@@ -122,8 +122,8 @@ export function MemberAccessView() {
         {mode === 'login' ? <>
           <div className="access-heading">
             <span className="access-eyebrow">RUANG ANGGOTA</span>
-            <h1 id="access-title">Masuk ke profil</h1>
-            <p>Akses profil pribadi Pusaka Jeumala untuk mengelola data dan foto Anda.</p>
+            <h1 id="access-title">Masuk ke akun anggota</h1>
+            <p>Masukkan nomor HP dan password yang Anda gunakan saat mendaftar untuk mengelola profil dan foto.</p>
           </div>
           <form className="access-form" onSubmit={submit} noValidate>
             <div className="field">
@@ -132,6 +132,7 @@ export function MemberAccessView() {
                 <div className="rel cc"><Select id="member-country" value={countryCode} onChange={setCountryCode} searchable searchLabel="Cari kode negara" options={COUNTRY_OPTIONS.map((item) => ({ value: item.code, label: item.label, searchText: item.code }))} /></div>
                 <input id="member-phone" className="inp grow num" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="81234567890" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
+              <span className="access-hint">Pilih kode negara, lalu masukkan nomor yang terdaftar tanpa kode negara. Contoh: 81234567890.</span>
             </div>
             <div className="field">
               <label className="lbl" htmlFor="member-password">Password</label>
@@ -146,8 +147,14 @@ export function MemberAccessView() {
         </> : <>
           <div className="access-heading">
             <span className="access-eyebrow">PENDAFTARAN ANGGOTA</span>
-            <h1 id="access-title">Buat akun anggota</h1>
-            <p>Buat akun pribadi untuk mengelola foto dan data profil Anda.</p>
+            <h1 id="access-title">Daftar akun anggota</h1>
+            <p>Buat akun untuk menyimpan data anggota, mengelola profil, dan memperbarui foto Anda.</p>
+          </div>
+          <button type="button" className="invite-link signup-login-link" onClick={() => { setMode('login'); setError(''); }}>Sudah punya akun? Masuk <span>›</span></button>
+          <div className="signup-guidance" aria-label="Informasi pendaftaran">
+            <b>Bagaimana cara mendaftar?</b>
+            <p>Isi identitas sesuai data untuk poster, buat password minimal 8 karakter, lalu unggah foto profil. Nomor HP dan password ini digunakan untuk masuk kembali.</p>
+            <p className="signup-privacy">Foto diproses sebelum diunggah. Profil hanya dapat dilihat oleh Anda dan panitia/admin.</p>
           </div>
           <form className="access-form register-form" onSubmit={submit} noValidate>
             <div className="field">
@@ -155,11 +162,12 @@ export function MemberAccessView() {
               <input id="member-name" className="inp" autoComplete="name" maxLength={80} placeholder="Nama sesuai untuk poster" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div className="field">
-              <label className="lbl" htmlFor="member-phone-register">Nomor telepon <i>*</i></label>
+              <label className="lbl" htmlFor="member-phone-register">Nomor telepon WhatsApp <i>*</i></label>
               <div className="row">
                 <div className="rel cc"><Select id="member-country" value={countryCode} onChange={setCountryCode} searchable searchLabel="Cari kode negara" options={COUNTRY_OPTIONS.map((item) => ({ value: item.code, label: item.label, searchText: item.code }))} /></div>
                 <input id="member-phone-register" className="inp grow num" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="81234567890" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
+              <span className="access-hint">Pilih kode negara, lalu masukkan nomor tanpa kode negara. Kami menggunakannya untuk login dan membantu pengurus menghubungi Anda.</span>
             </div>
             <fieldset className="gender-field"><legend className="lbl">Jenis kelamin <i>*</i></legend><div className="gender-options">
               <button type="button" className={gender === 'L' ? 'gender-option selected' : 'gender-option'} aria-pressed={gender === 'L'} onClick={() => setGender('L')}>{gender === 'L' ? '⦿' : '◯'} Laki-laki</button>
@@ -181,14 +189,14 @@ export function MemberAccessView() {
             <div className="field">
               <label className="lbl" htmlFor="member-password">Password <i>*</i></label>
               <div className="password-wrap"><input id="member-password" className="inp" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} title={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} aria-pressed={showPassword}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{showPassword ? <><path d="M3 3l18 18"/><path d="M10.58 10.59a2 2 0 0 0 2.83 2.83"/><path d="M9.88 5.09A10.7 10.7 0 0 1 12 4.9c5.5 0 9 7.1 9 7.1s-.75 1.5-2.1 3.1M6.6 6.6C4.25 8.05 3 12 3 12s3.5 7.1 9 7.1a9.8 9.8 0 0 0 4-.84"/></> : <><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></>}</svg></button></div>
-              <span className="access-hint">Minimal 8 karakter.</span>
+              <span className="access-hint">Minimal 8 karakter. Simpan password ini untuk login berikutnya.</span>
             </div>
             <div className="field">
               <span className="lbl">Foto profil <i>*</i></span>
               <input ref={inputRef} className="sr" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; void choosePhoto(file); }} />
               <button type="button" className={photo ? 'access-photo has-photo' : 'access-photo'} onClick={() => inputRef.current?.click()} disabled={stage !== null}>
                 <span className="access-photo-preview">{photo ? <img src={photo.previewUrl} alt="Pratinjau foto profil" /> : stage ? <span className="spin" /> : <IconImage size={22} />}</span>
-                <span><b>{stage ? STAGE_LABEL[stage] : photo ? 'Foto siap digunakan' : 'Pilih foto profil'}</b><small>{photo?.cutoutError ?? 'JPG, PNG, atau WebP · maksimal 5 MB'}</small></span>
+                <span><b>{stage ? STAGE_LABEL[stage] : photo ? 'Foto siap digunakan' : 'Pilih foto profil'}</b><small>{photo?.cutoutError ?? 'Pilih foto diri yang benar dan Anda berhak gunakan · JPG, PNG, atau WebP · maks. 5 MB'}</small></span>
                 <span className="access-photo-arrow">{photo ? 'Ganti' : 'Pilih'}</span>
               </button>
               {stage && <div className="photo-progress" aria-live="polite"><span className="progress-track"><i /></span><small>{STAGE_LABEL[stage]}</small></div>}
