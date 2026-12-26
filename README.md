@@ -14,12 +14,14 @@ PusakaPosters adalah PWA mobile-first untuk anggota Pusaka Jeumala mengelola pro
 
 ## Dokumentasi
 
-- [Arsitektur dan alur data](docs/architecture.md)
-- [Peta halaman dan alur pengguna](docs/product-and-pages.md)
-- [Sistem desain dan PWA](docs/design-system.md)
+- [ARCHITECTURE](docs/ARCHITECTURE.md)
+- [PRD](docs/PRD.md)
+- [SPEC](docs/SPEC.md)
+- [CONTEXT](docs/CONTEXT.md)
+- [DESIGN](docs/DESIGN.md)
+- [WORKFLOW](docs/WORKFLOW.md)
+- [CHECKPOINT](docs/CHECKPOINT.md)
 - [Keamanan dan privasi](SECURITY.md)
-- [Feedback dan koneksi MCP portfolio](docs/feedback.md)
-- [Setup, deployment, dan pemeliharaan](docs/operations.md)
 - [Panduan kontribusi dan alur PR](AGENTS.md)
 
 ## Teknologi
@@ -66,7 +68,7 @@ npm run build
 - `ADMIN_PASSWORD`: password admin awal bila belum disimpan sebagai hash di tabel `Setting`.
 - `SUPER_ADMIN_PASSWORD`: password super admin, berbeda dari password admin.
 - `CRON_SECRET`: opsional, mengunci akses cron feedback dengan bearer token; tanpa ini route cron membutuhkan sesi admin.
-- `NEXT_PUBLIC_SEGMENTER_RUNTIME` dan `NEXT_PUBLIC_SEGMENTER_MODEL_URL`: opsi runtime/model segmentasi, lihat [operasional](docs/operations.md).
+- `NEXT_PUBLIC_SEGMENTER_RUNTIME` dan `NEXT_PUBLIC_SEGMENTER_MODEL_URL`: opsi runtime/model segmentasi, lihat [operasional](docs/WORKFLOW.md).
 
 ## Lisensi
 

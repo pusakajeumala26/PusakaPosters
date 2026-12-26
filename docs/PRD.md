@@ -1,10 +1,16 @@
-# Peta halaman dan alur pengguna
+# PRD PusakaPosters
 
-## Navigasi
+## Tujuan
+
+PWA bagi anggota untuk mengelola profil dan foto pribadi, dan bagi panitia untuk mengelola direktori foto serta progres poster.
+
+## Peta halaman dan alur
+
+### Navigasi
 
 `src/components/AppShell.tsx` menjadi shell navigasi responsif. Di layar lebar terdapat sidebar. Pada viewport lebih kecil sidebar menjadi drawer. Bagian bawah sidebar merangkum tema, instalasi PWA, keluar/kunci sesi, dan kontak pengurus dalam menu **Lainnya**. Anggota mendapat bottom navigation Beranda, Aktivitas, tombol tengah untuk edit profil/foto, Profil, dan Feedback.
 
-## Peta route
+### Peta route
 
 | Route | Pengunjung | Anggota | Admin / super admin |
 | --- | --- | --- | --- |
@@ -22,7 +28,7 @@
 
 Admin diarahkan secara pengalaman ke dashboard `/`; akses halaman admin tetap dilindungi di server. Super-admin adalah gerbang izin tambahan bagi route Super Admin; sesi admin biasa tidak cukup untuk mengaksesnya.
 
-## Pendaftaran anggota
+### Pendaftaran anggota
 
 1. `/` menampilkan pendaftaran; tautan **Sudah punya akun? Masuk** mengganti form menjadi login.
 2. Pendaftar memasukkan nama, negara/nomor telepon, gender, universitas, prodi, quote opsional, password, dan foto profil.
@@ -32,9 +38,9 @@ Admin diarahkan secara pengalaman ke dashboard `/`; akses halaman admin tetap di
 
 Pendaftaran tidak menggunakan kode undangan. Anggota lama dapat login dengan nomor telepon dan password yang terdaftar; field pendidikan yang sebelumnya kosong dapat diisi dari edit profil.
 
-## Alur peran
+### Alur peran
 
-### Anggota
+#### Anggota
 
 - Beranda memperlihatkan profil milik sendiri.
 - Aktivitas memperlihatkan status poster akun sendiri.
@@ -42,7 +48,7 @@ Pendaftaran tidak menggunakan kode undangan. Anggota lama dapat login dengan nom
 - FAB di bottom bar membuka edit profil/foto. Perubahan profil tetap memerlukan sesi pemilik.
 - Sesi kedaluwarsa menampilkan modal pengingat 5 menit sebelumnya. Tombol perpanjang memperbarui sesi 30 menit lagi; logout menutup sesi.
 
-### Admin
+#### Admin
 
 - Beranda menampilkan total anggota, upload hari ini, login berhasil hari ini, chart tren 14 hari, dan maksimal tujuh upload terbaru.
 - Galeri menampilkan foto seluruh anggota. Admin dapat memilih sebagian/semua foto, mengunduh ZIP dengan foto serta `anggota.csv`, atau mengunduh CSV anggota.
@@ -51,12 +57,16 @@ Pendaftaran tidak menggunakan kode undangan. Anggota lama dapat login dengan nom
 - Pengaturan mencakup nama leting, target, tenggat, buka/tutup pendaftaran/upload, ekspor CSV, dan ekspor ZIP foto beserta CSV.
 - Feedback mengelola antrean feedback dan mengirim ulang baris yang sesuai.
 
-### Super admin
+#### Super admin
 
 - MCP Server mengatur URL dan API key terenkripsi, menyambung/memutus koneksi, tes health/auth/tool, dan melihat status antrean.
 - Security mengatur password admin dan reset password anggota. Reset membuat password sementara acak yang hanya ditampilkan sekali; anggota dapat mengganti password sendiri di Profil.
 - Mengunci super admin menghapus sesi super admin tanpa mengubah sesi admin.
 
-## Batas privasi yang terlihat di UI
+### Batas privasi yang terlihat di UI
 
 Pesan pendaftaran/profil menerangkan bahwa profil dan foto anggota bersifat privat; anggota melihat miliknya sendiri dan admin/panitia dapat mengakses data untuk operasional desain. Admin tetap dapat melihat seluruh data sesuai kebutuhan platform.
+
+## Definisi "rilis publik"
+
+Orang lain dapat clone, mengisi env sendiri, menjalankan, dan memakai aplikasi dengan aman: setup bersih berhasil; lint, test, dan build lulus; tidak ada celah keamanan/privasi yang diketahui; ada CI; dokumen sesuai kode. Sisa pekerjaan dilacak di GitHub Issues berjudul `[Langkah NN]`.
