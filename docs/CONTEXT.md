@@ -3,7 +3,7 @@
 - Organisasi: `pusakajeumala26`. Repositori publik.
 - Data anggota dan foto bersifat privat dan tidak pernah disimpan di repositori.
 - Akun memakai nomor telepon + password; kode undangan tidak digunakan.
-- Route `debug/cutout` adalah alat uji hasil hapus latar; pemrosesan terjadi di browser.
+- Route `debug/cutout` adalah alat uji hasil hapus latar; pemrosesan terjadi di browser; di produksi route ini 404.
 
 ## Status
 
