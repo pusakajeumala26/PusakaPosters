@@ -80,3 +80,7 @@ Migrasi yang ada saat pembaruan dokumen ini: `0001_init`, `0002_feedback_portfol
 ## Data anggota palsu atau dihapus
 
 Perubahan/penghapusan record anggota dapat memiliki dampak privasi, relasi, dan objek Storage. Pilih record memakai UUID setelah memverifikasi identitas; jangan menghapus berdasarkan nama saja bila nama tidak unik. Periksa path foto dan tabel terkait, buat backup/ekspor yang sesuai kebijakan, lalu hapus objek privat serta record melalui mekanisme aplikasi atau SQL transaksional yang sudah ditinjau. Jangan pernah menghapus seluruh tabel untuk menangani beberapa record.
+
+## Alur branch dan pull request
+
+Ikuti [AGENTS.md](../AGENTS.md). Belum ada CI di GitHub Actions; hanya Dependabot.
