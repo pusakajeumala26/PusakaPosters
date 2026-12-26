@@ -110,7 +110,7 @@ Jeda eksponensial dengan jitter: 30 dtk, 2 mnt, 8 mnt, 32 mnt, 2 jam (maksimal 5
 
 ### Anti-spam dan privasi
 
-Honeypot, batas 3 kiriman per IP (di-hash) per 10 menit (di memori instance, jadi hanya pembatas ringan), checkbox persetujuan wajib, foto maksimal 2 MB (JPG/PNG/WebP, magic byte dicek lalu diubah ke WebP 256 px tanpa metadata). Log hanya mencatat kategori hasil, bukan key, isi, atau nama.
+Honeypot, batas 3 kiriman per IP (di-hash) per 10 menit (dihitung di database, tabel `AuthThrottle`), checkbox persetujuan wajib, foto maksimal 2 MB (JPG/PNG/WebP, magic byte dicek lalu diubah ke WebP 256 px tanpa metadata). Log hanya mencatat kategori hasil, bukan key, isi, atau nama.
 
 ### Cron
 

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { hashPassword, requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { assertSameOrigin, clientIp, formString, HttpError, json, rateLimit, route } from '@/lib/http';
+import { assertSameOrigin, clientIp, formString, HttpError, json, route } from '@/lib/http';
 import { normalizeToPng, normalizeToWebp } from '@/lib/image-server';
 import { isUniqueViolation, optionalFile, parseNewMemberFields } from '@/lib/member-input';
 import { loadSettings } from '@/lib/settings';
@@ -10,6 +10,7 @@ import { slugify } from '@/lib/slug';
 import { removePaths, uploadPng, uploadWebp } from '@/lib/supabase';
 import { newMemberPassword } from '@/lib/validation';
 import { listMembers } from '@/lib/members';
+import { consumeAuthLimit } from '@/lib/member-auth';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -29,7 +30,7 @@ export const GET = route(async () => {
 export const POST = route(async (req: Request) => {
   assertSameOrigin(req);
   await requireAdmin();
-  rateLimit(`upload:${clientIp(req)}`, 10, 10 * 60_000);
+  await consumeAuthLimit(`upload:${clientIp(req)}`, 10, 10 * 60_000);
 
   const settings = await loadSettings();
   if (!isPhotoUploadAllowed(settings)) throw new HttpError(403, 'Pendaftaran dan upload foto sedang ditutup. Hubungi panitia untuk informasi tenggat.');

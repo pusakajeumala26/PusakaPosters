@@ -1,6 +1,7 @@
 import { requireSuperAdmin } from '@/lib/auth';
 import { getPortfolioStatus, runConnectionTest } from '@/lib/feedback-service';
-import { assertSameOrigin, json, rateLimit, route } from '@/lib/http';
+import { assertSameOrigin, json, route } from '@/lib/http';
+import { consumeAuthLimit } from '@/lib/member-auth';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -9,7 +10,7 @@ export const maxDuration = 30;
 export const POST = route(async (req: Request) => {
   assertSameOrigin(req);
   await requireSuperAdmin();
-  rateLimit('portfolio-test', 10, 60_000);
+  await consumeAuthLimit('portfolio-test', 10, 60_000);
   const result = await runConnectionTest();
   return json({ result, status: await getPortfolioStatus() });
 });

@@ -12,7 +12,7 @@ type Deps = {
   save: (fields: FeedbackFields, avatar: FormDataEntryValue | null) => Promise<string>;
   /** Jadwalkan pengiriman setelah respons dikirim. */
   schedule: (id: string) => void;
-  limit?: typeof rateLimit;
+  limit?: (key: string, limit: number, windowMs: number) => void | Promise<void>;
   ipForRequest?: typeof clientIp;
   logCategory?: (category: string) => void;
 };
@@ -68,7 +68,7 @@ export function createFeedbackHandler({
 
       const ipDigest = createHash('sha256').update(ipForRequest(request)).digest('hex');
       try {
-        limit(`feedback:${ipDigest}`, LIMIT, WINDOW_MS);
+        await limit(`feedback:${ipDigest}`, LIMIT, WINDOW_MS);
       } catch (error) {
         if (error instanceof HttpError && error.status === 429) {
           logCategory('rate-limited');
